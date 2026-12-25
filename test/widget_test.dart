@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:deepak_portfolio/main.dart';
 
@@ -64,10 +64,7 @@ void main() {
 
     await tester.tap(find.text('Auto-Generate Mail'));
     await tester.pump(const Duration(milliseconds: 200));
-    expect(
-      find.text('Flutter App Development Inquiry'),
-      findsOneWidget,
-    );
+    expect(find.text('Flutter App Development Inquiry'), findsOneWidget);
 
     // 8. Turbo 4x -> Black Hole -> Space Shooter -> Abandon Timeline Lost
     await tester.ensureVisible(find.text('TURBO 1x'));
@@ -92,8 +89,9 @@ void main() {
     expect(find.text('Deepak\'s Orbit Has Vanished'), findsOneWidget);
   });
 
-  testWidgets('Mobile viewport (390x844) renders cleanly without TPP toggle',
-      (tester) async {
+  testWidgets('Mobile viewport (390x844) renders cleanly without TPP toggle', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);

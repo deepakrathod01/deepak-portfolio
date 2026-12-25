@@ -1,5 +1,7 @@
 import 'dart:math' as math;
-import 'package:flutter/material.dart';
+
+import 'package:material_ui/material_ui.dart';
+
 import '../data/portfolio_data.dart';
 import '../theme/app_theme.dart';
 import '../widgets/section_header.dart';
@@ -22,20 +24,19 @@ class _JourneySectionState extends State<JourneySection>
   @override
   void initState() {
     super.initState();
-    _flightController = AnimationController(
-      vsync: this,
-      duration: const Duration(seconds: 12),
-    )..addListener(() {
-        final target = _activeIndex / (PortfolioData.journey.length - 1);
-        final diff = target - _shipProgress;
-        if (diff.abs() > 0.001) {
-          setState(() {
-            _shipProgress += diff * 0.10;
+    _flightController =
+        AnimationController(vsync: this, duration: const Duration(seconds: 12))
+          ..addListener(() {
+            final target = _activeIndex / (PortfolioData.journey.length - 1);
+            final diff = target - _shipProgress;
+            if (diff.abs() > 0.001) {
+              setState(() {
+                _shipProgress += diff * 0.10;
+              });
+            } else if (mounted) {
+              setState(() {});
+            }
           });
-        } else if (mounted) {
-          setState(() {});
-        }
-      });
     _flightController.repeat();
   }
 
@@ -68,8 +69,7 @@ class _JourneySectionState extends State<JourneySection>
               const SectionHeader(
                 tag: '03 // Space Trajectory',
                 title: 'Trajectory & Experience',
-                subtitle:
-                    'Tap any planetary station to launch the rocket along the flight path.',
+                subtitle: 'Tap any planetary station to launch the rocket along the flight path.',
                 accentColor: AppTheme.indigo,
               ),
               const SizedBox(height: 20),
@@ -107,9 +107,11 @@ class _JourneySectionState extends State<JourneySection>
                                   pulse: _flightController.value * 2 * math.pi,
                                 ),
                               ),
-                              for (int i = 0;
-                                  i < PortfolioData.journey.length;
-                                  i++)
+                              for (
+                                int i = 0;
+                                i < PortfolioData.journey.length;
+                                i++
+                              )
                                 _buildStationButton(
                                   i,
                                   PortfolioData.journey[i],
@@ -192,8 +194,9 @@ class _JourneySectionState extends State<JourneySection>
                               color: active.accentColor.withValues(alpha: 0.16),
                               borderRadius: BorderRadius.circular(8),
                               border: Border.all(
-                                color:
-                                    active.accentColor.withValues(alpha: 0.55),
+                                color: active.accentColor.withValues(
+                                  alpha: 0.55,
+                                ),
                               ),
                             ),
                             child: Text(
@@ -222,8 +225,9 @@ class _JourneySectionState extends State<JourneySection>
                                 color: AppTheme.emerald.withValues(alpha: 0.18),
                                 borderRadius: BorderRadius.circular(999),
                                 border: Border.all(
-                                  color:
-                                      AppTheme.emerald.withValues(alpha: 0.5),
+                                  color: AppTheme.emerald.withValues(
+                                    alpha: 0.5,
+                                  ),
                                 ),
                               ),
                               child: Text(
@@ -263,40 +267,42 @@ class _JourneySectionState extends State<JourneySection>
                         ),
                       ),
                       const SizedBox(height: 10),
-                      ...active.highlights.take(2).map(
-                        (h) => Padding(
-                          padding: const EdgeInsets.only(bottom: 5),
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Padding(
-                                padding: const EdgeInsets.only(top: 5),
-                                child: Container(
-                                  width: 5,
-                                  height: 5,
-                                  decoration: BoxDecoration(
-                                    color: active.accentColor,
-                                    shape: BoxShape.circle,
+                      ...active.highlights
+                          .take(2)
+                          .map(
+                            (h) => Padding(
+                              padding: const EdgeInsets.only(bottom: 5),
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Padding(
+                                    padding: const EdgeInsets.only(top: 5),
+                                    child: Container(
+                                      width: 5,
+                                      height: 5,
+                                      decoration: BoxDecoration(
+                                        color: active.accentColor,
+                                        shape: BoxShape.circle,
+                                      ),
+                                    ),
                                   ),
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: Text(
-                                  h,
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    fontSize: 13,
-                                    color: AppTheme.textPrimary,
-                                    height: 1.4,
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: Text(
+                                      h,
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        fontSize: 13,
+                                        color: AppTheme.textPrimary,
+                                        height: 1.4,
+                                      ),
+                                    ),
                                   ),
-                                ),
+                                ],
                               ),
-                            ],
+                            ),
                           ),
-                        ),
-                      ),
                       const SizedBox(height: 10),
                       Wrap(
                         spacing: 7,
@@ -311,8 +317,9 @@ class _JourneySectionState extends State<JourneySection>
                               color: active.accentColor.withValues(alpha: 0.10),
                               borderRadius: BorderRadius.circular(7),
                               border: Border.all(
-                                color:
-                                    active.accentColor.withValues(alpha: 0.35),
+                                color: active.accentColor.withValues(
+                                  alpha: 0.35,
+                                ),
                               ),
                             ),
                             child: Text(
@@ -399,8 +406,9 @@ class _JourneySectionState extends State<JourneySection>
                 style: TextStyle(
                   fontSize: isMobile ? 10.5 : 12,
                   fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                  color:
-                      selected ? AppTheme.textPrimary : AppTheme.textSecondary,
+                  color: selected
+                      ? AppTheme.textPrimary
+                      : AppTheme.textSecondary,
                 ),
               ),
             ],
@@ -509,11 +517,7 @@ class _TrajectoryMapPainter extends CustomPainter {
       ..lineTo(-10, 4.5)
       ..close();
     canvas.drawPath(rocketBody, Paint()..color = Colors.white);
-    canvas.drawCircle(
-      const Offset(2, 0),
-      2.2,
-      Paint()..color = AppTheme.cyan,
-    );
+    canvas.drawCircle(const Offset(2, 0), 2.2, Paint()..color = AppTheme.cyan);
 
     canvas.restore();
   }

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'sections/achievements_section.dart';
 import 'sections/contact_section.dart';
@@ -131,7 +131,8 @@ class _PortfolioHomePageState extends State<PortfolioHomePage> {
     final size = MediaQuery.sizeOf(context);
     final isMobile = AppTheme.isMobile(context);
     // Keep TPP view active as-is during _blackHoleActive so Astronaut pulls in first, then screen
-    final tppActive = !isMobile &&
+    final tppActive =
+        !isMobile &&
         !_showCrashIntro &&
         _tppEnabled &&
         !_gameActive &&
@@ -168,7 +169,8 @@ class _PortfolioHomePageState extends State<PortfolioHomePage> {
             // Full-screen 3D real space orbit background (fades to pure black when pulled into Black Hole)
             Positioned.fill(
               child: Opacity(
-                opacity: (1.0 - ((_blackHolePull - 0.45) / 0.55).clamp(0.0, 1.0)),
+                opacity:
+                    (1.0 - ((_blackHolePull - 0.45) / 0.55).clamp(0.0, 1.0)),
                 child: SpaceBackground(
                   scrollOffset: _scrollOffset,
                   pointerNormalized: _pointerNormalized,
@@ -182,187 +184,194 @@ class _PortfolioHomePageState extends State<PortfolioHomePage> {
                 opacity: _showCrashIntro
                     ? 0.0
                     : (_restoreActive && _blackHolePull >= 0.99
-                        ? 0.0
-                        : (webpageVisible ? 1.0 : 0.0)),
+                          ? 0.0
+                          : (webpageVisible ? 1.0 : 0.0)),
                 duration: Duration(
-                    milliseconds:
-                        (_blackHoleActive || _restoreActive) ? 80 : 700),
+                  milliseconds: (_blackHoleActive || _restoreActive) ? 80 : 700,
+                ),
                 curve: Curves.easeOutCubic,
-              child: AnimatedPadding(
-                duration: const Duration(milliseconds: 620),
-                curve: Curves.easeOutCubic,
-                padding: tppActive
-                    ? EdgeInsets.only(
-                        left: isMobile ? 56 : 175,
-                        right: isMobile ? 12 : 28,
-                        top: isMobile ? 50 : 56,
-                        bottom: isMobile ? 92 : 36,
-                      )
-                    : EdgeInsets.zero,
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 680),
-                  curve: Curves.easeOutBack,
-                  transform: webpageMatrix,
-                  transformAlignment: Alignment.centerRight,
-                  decoration: tppActive && _blackHolePull < 0.85
-                      ? BoxDecoration(
-                          borderRadius: BorderRadius.circular(24),
-                          border: Border.all(
-                            color: AppTheme.cyan.withValues(
-                                alpha: 0.32 * (1.0 - _blackHolePull).clamp(0.0, 1.0)),
-                            width: 1.4,
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: AppTheme.cyan.withValues(
-                                  alpha: 0.12 * (1.0 - _blackHolePull).clamp(0.0, 1.0)),
-                              blurRadius: 42,
-                              spreadRadius: 2,
-                            ),
-                          ],
+                child: AnimatedPadding(
+                  duration: const Duration(milliseconds: 620),
+                  curve: Curves.easeOutCubic,
+                  padding: tppActive
+                      ? EdgeInsets.only(
+                          left: isMobile ? 56 : 175,
+                          right: isMobile ? 12 : 28,
+                          top: isMobile ? 50 : 56,
+                          bottom: isMobile ? 92 : 36,
                         )
-                      : null,
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(tppActive ? 24 : 0),
-                    child: LayoutBuilder(
-                      builder: (context, innerConstraints) {
-                        final mq = MediaQuery.of(context);
-                        final innerSize = Size(
-                          innerConstraints.maxWidth,
-                          innerConstraints.maxHeight,
-                        );
-                        return MediaQuery(
-                          data: tppActive ? mq.copyWith(size: innerSize) : mq,
-                          child: Stack(
-                            children: [
-                              SingleChildScrollView(
-                                controller: _scrollController,
-                                physics: const BouncingScrollPhysics(),
-                                padding: EdgeInsets.symmetric(
-                                  horizontal: tppActive
-                                      ? (isMobile ? 10 : 20)
-                                      : 0,
-                                ).copyWith(bottom: isMobile ? 84 : 24),
-                                child: Column(
-                                  children: [
-                                    _BlackHolePullItem(
-                                      index: 0,
-                                      total: 6,
-                                      pull: _blackHolePull,
-                                      origin: _blackHoleOrigin,
-                                      child: KeyedSubtree(
-                                        key: _sectionKeys[0],
-                                        child: HeroSection(
-                                          onExploreJourney: () =>
-                                              _scrollToSection(2),
-                                          onOpenContact: () =>
-                                              _scrollToSection(5),
-                                          orbitCollapse: _orbitCollapse,
-                                          onTriggerBlackHole: (origin) =>
-                                              setState(() {
-                                            _blackHoleOrigin = origin;
-                                            _blackHoleActive = true;
-                                            _orbitCollapse = 0.0;
-                                            _astronautPull = 0.0;
-                                            _blackHolePull = 0.0;
-                                          }),
-                                        ),
-                                      ),
-                                    ),
-                                    _BlackHolePullItem(
-                                      index: 1,
-                                      total: 6,
-                                      pull: _blackHolePull,
-                                      origin: _blackHoleOrigin,
-                                      child: KeyedSubtree(
-                                        key: _sectionKeys[1],
-                                        child: Scroll3DReveal(
-                                          scrollOffset: _scrollOffset,
-                                          child: const SkillGalaxySection(),
-                                        ),
-                                      ),
-                                    ),
-                                    _BlackHolePullItem(
-                                      index: 2,
-                                      total: 6,
-                                      pull: _blackHolePull,
-                                      origin: _blackHoleOrigin,
-                                      child: KeyedSubtree(
-                                        key: _sectionKeys[2],
-                                        child: Scroll3DReveal(
-                                          scrollOffset: _scrollOffset,
-                                          child: const JourneySection(),
-                                        ),
-                                      ),
-                                    ),
-                                    _BlackHolePullItem(
-                                      index: 3,
-                                      total: 6,
-                                      pull: _blackHolePull,
-                                      origin: _blackHoleOrigin,
-                                      child: KeyedSubtree(
-                                        key: _sectionKeys[3],
-                                        child: Scroll3DReveal(
-                                          scrollOffset: _scrollOffset,
-                                          child: const ProjectsSection(),
-                                        ),
-                                      ),
-                                    ),
-                                    _BlackHolePullItem(
-                                      index: 4,
-                                      total: 6,
-                                      pull: _blackHolePull,
-                                      origin: _blackHoleOrigin,
-                                      child: KeyedSubtree(
-                                        key: _sectionKeys[4],
-                                        child: Scroll3DReveal(
-                                          scrollOffset: _scrollOffset,
-                                          child: const AchievementsSection(),
-                                        ),
-                                      ),
-                                    ),
-                                    _BlackHolePullItem(
-                                      index: 5,
-                                      total: 6,
-                                      pull: _blackHolePull,
-                                      origin: _blackHoleOrigin,
-                                      child: KeyedSubtree(
-                                        key: _sectionKeys[5],
-                                        child: Scroll3DReveal(
-                                          scrollOffset: _scrollOffset,
-                                          child: const ContactSection(),
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
+                      : EdgeInsets.zero,
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 680),
+                    curve: Curves.easeOutBack,
+                    transform: webpageMatrix,
+                    transformAlignment: Alignment.centerRight,
+                    decoration: tppActive && _blackHolePull < 0.85
+                        ? BoxDecoration(
+                            borderRadius: BorderRadius.circular(24),
+                            border: Border.all(
+                              color: AppTheme.cyan.withValues(
+                                alpha:
+                                    0.32 *
+                                    (1.0 - _blackHolePull).clamp(0.0, 1.0),
                               ),
-                              // AppBar (NavHud) lives INSIDE the webpage view & gets pulled in too
-                              if (_blackHolePull < 0.95)
-                                NavHud(
-                                  scrollProgress: _scrollProgress,
-                                  activeIndex: _activeIndex,
-                                  tppEnabled: _tppEnabled,
-                                  showTppToggle: !isMobile && !tppActive,
-                                  pullProgress: _blackHolePull,
-                                  onToggleTpp: () =>
-                                      setState(() => _tppEnabled = !_tppEnabled),
-                                  onReplayIntro: () => setState(() {
-                                    _introKey++;
-                                    _orbitArrived = false;
-                                    _showCrashIntro = true;
-                                  }),
-                                  onNavigate: _scrollToSection,
+                              width: 1.4,
+                            ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: AppTheme.cyan.withValues(
+                                  alpha:
+                                      0.12 *
+                                      (1.0 - _blackHolePull).clamp(0.0, 1.0),
                                 ),
+                                blurRadius: 42,
+                                spreadRadius: 2,
+                              ),
                             ],
-                          ),
-                        );
-                      },
+                          )
+                        : null,
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(tppActive ? 24 : 0),
+                      child: LayoutBuilder(
+                        builder: (context, innerConstraints) {
+                          final mq = MediaQuery.of(context);
+                          final innerSize = Size(
+                            innerConstraints.maxWidth,
+                            innerConstraints.maxHeight,
+                          );
+                          return MediaQuery(
+                            data: tppActive ? mq.copyWith(size: innerSize) : mq,
+                            child: Stack(
+                              children: [
+                                SingleChildScrollView(
+                                  controller: _scrollController,
+                                  physics: const BouncingScrollPhysics(),
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: tppActive
+                                        ? (isMobile ? 10 : 20)
+                                        : 0,
+                                  ).copyWith(bottom: isMobile ? 84 : 24),
+                                  child: Column(
+                                    children: [
+                                      _BlackHolePullItem(
+                                        index: 0,
+                                        total: 6,
+                                        pull: _blackHolePull,
+                                        origin: _blackHoleOrigin,
+                                        child: KeyedSubtree(
+                                          key: _sectionKeys[0],
+                                          child: HeroSection(
+                                            onExploreJourney: () =>
+                                                _scrollToSection(2),
+                                            onOpenContact: () =>
+                                                _scrollToSection(5),
+                                            orbitCollapse: _orbitCollapse,
+                                            onTriggerBlackHole: (origin) =>
+                                                setState(() {
+                                                  _blackHoleOrigin = origin;
+                                                  _blackHoleActive = true;
+                                                  _orbitCollapse = 0.0;
+                                                  _astronautPull = 0.0;
+                                                  _blackHolePull = 0.0;
+                                                }),
+                                          ),
+                                        ),
+                                      ),
+                                      _BlackHolePullItem(
+                                        index: 1,
+                                        total: 6,
+                                        pull: _blackHolePull,
+                                        origin: _blackHoleOrigin,
+                                        child: KeyedSubtree(
+                                          key: _sectionKeys[1],
+                                          child: Scroll3DReveal(
+                                            scrollOffset: _scrollOffset,
+                                            child: const SkillGalaxySection(),
+                                          ),
+                                        ),
+                                      ),
+                                      _BlackHolePullItem(
+                                        index: 2,
+                                        total: 6,
+                                        pull: _blackHolePull,
+                                        origin: _blackHoleOrigin,
+                                        child: KeyedSubtree(
+                                          key: _sectionKeys[2],
+                                          child: Scroll3DReveal(
+                                            scrollOffset: _scrollOffset,
+                                            child: const JourneySection(),
+                                          ),
+                                        ),
+                                      ),
+                                      _BlackHolePullItem(
+                                        index: 3,
+                                        total: 6,
+                                        pull: _blackHolePull,
+                                        origin: _blackHoleOrigin,
+                                        child: KeyedSubtree(
+                                          key: _sectionKeys[3],
+                                          child: Scroll3DReveal(
+                                            scrollOffset: _scrollOffset,
+                                            child: const ProjectsSection(),
+                                          ),
+                                        ),
+                                      ),
+                                      _BlackHolePullItem(
+                                        index: 4,
+                                        total: 6,
+                                        pull: _blackHolePull,
+                                        origin: _blackHoleOrigin,
+                                        child: KeyedSubtree(
+                                          key: _sectionKeys[4],
+                                          child: Scroll3DReveal(
+                                            scrollOffset: _scrollOffset,
+                                            child: const AchievementsSection(),
+                                          ),
+                                        ),
+                                      ),
+                                      _BlackHolePullItem(
+                                        index: 5,
+                                        total: 6,
+                                        pull: _blackHolePull,
+                                        origin: _blackHoleOrigin,
+                                        child: KeyedSubtree(
+                                          key: _sectionKeys[5],
+                                          child: Scroll3DReveal(
+                                            scrollOffset: _scrollOffset,
+                                            child: const ContactSection(),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                // AppBar (NavHud) lives INSIDE the webpage view & gets pulled in too
+                                if (_blackHolePull < 0.95)
+                                  NavHud(
+                                    scrollProgress: _scrollProgress,
+                                    activeIndex: _activeIndex,
+                                    tppEnabled: _tppEnabled,
+                                    showTppToggle: !isMobile && !tppActive,
+                                    pullProgress: _blackHolePull,
+                                    onToggleTpp: () => setState(
+                                      () => _tppEnabled = !_tppEnabled,
+                                    ),
+                                    onReplayIntro: () => setState(() {
+                                      _introKey++;
+                                      _orbitArrived = false;
+                                      _showCrashIntro = true;
+                                    }),
+                                    onNavigate: _scrollToSection,
+                                  ),
+                              ],
+                            ),
+                          );
+                        },
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
 
             // FPP (First-Person Perspective) subtle visor corner HUD brackets
             if (!tppActive &&
@@ -377,7 +386,10 @@ class _PortfolioHomePageState extends State<PortfolioHomePage> {
               ),
 
             // When TPP is ON (desktop only), smoothly animate the toggle pill outside
-            if (!isMobile && !_gameActive && !_timelineLost && !_blackHoleActive)
+            if (!isMobile &&
+                !_gameActive &&
+                !_timelineLost &&
+                !_blackHoleActive)
               Positioned(
                 top: 14,
                 right: 22,

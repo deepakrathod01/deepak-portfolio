@@ -1,6 +1,8 @@
 import 'dart:math' as math;
-import 'package:flutter/material.dart';
+
+import 'package:material_ui/material_ui.dart';
 import 'package:vector_math/vector_math_64.dart' as vm;
+
 import '../theme/app_theme.dart';
 import 'astronaut_3d_model.dart';
 
@@ -38,29 +40,33 @@ class _BlackHoleCutsceneState extends State<BlackHoleCutscene>
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 10000),
-    )
-      ..addListener(() {
-        final sec = _controller.value * 10.0;
-        final orbitCollapse =
-            sec < 2.2 ? 0.0 : ((sec - 2.2) / 1.4).clamp(0.0, 1.0);
-        final astroPull =
-            sec < 3.4 ? 0.0 : ((sec - 3.4) / 1.6).clamp(0.0, 1.0);
-        final screenPull =
-            sec < 4.6 ? 0.0 : ((sec - 4.6) / 2.4).clamp(0.0, 1.0);
+    _controller =
+        AnimationController(
+            vsync: this,
+            duration: const Duration(milliseconds: 10000),
+          )
+          ..addListener(() {
+            final sec = _controller.value * 10.0;
+            final orbitCollapse = sec < 2.2
+                ? 0.0
+                : ((sec - 2.2) / 1.4).clamp(0.0, 1.0);
+            final astroPull = sec < 3.4
+                ? 0.0
+                : ((sec - 3.4) / 1.6).clamp(0.0, 1.0);
+            final screenPull = sec < 4.6
+                ? 0.0
+                : ((sec - 4.6) / 2.4).clamp(0.0, 1.0);
 
-        widget.onOrbitCollapse(orbitCollapse);
-        widget.onAstronautPull(astroPull);
-        widget.onScreenPull(screenPull);
-      })
-      ..addStatusListener((status) {
-        if (status == AnimationStatus.completed && !_completed) {
-          _completed = true;
-          widget.onComplete();
-        }
-      });
+            widget.onOrbitCollapse(orbitCollapse);
+            widget.onAstronautPull(astroPull);
+            widget.onScreenPull(screenPull);
+          })
+          ..addStatusListener((status) {
+            if (status == AnimationStatus.completed && !_completed) {
+              _completed = true;
+              widget.onComplete();
+            }
+          });
     _controller.forward();
   }
 
@@ -78,8 +84,7 @@ class _BlackHoleCutsceneState extends State<BlackHoleCutscene>
       animation: _controller,
       builder: (context, _) {
         final sec = _controller.value * 10.0;
-        final bhGrow =
-            sec < 2.2 ? 0.0 : ((sec - 2.2) / 1.6).clamp(0.0, 1.0);
+        final bhGrow = sec < 2.2 ? 0.0 : ((sec - 2.2) / 1.6).clamp(0.0, 1.0);
         final insideVoid = sec >= 7.0;
 
         String line = 'TURBO 4X // ORBIT SPINNING AT MAXIMUM VELOCITY...';
@@ -103,104 +108,104 @@ class _BlackHoleCutsceneState extends State<BlackHoleCutscene>
           child: Container(
             color: insideVoid ? Colors.black : Colors.transparent,
             child: Stack(
-            children: [
-              Positioned.fill(
-                child: RepaintBoundary(
-                  child: CustomPaint(
-                    painter: _BlackHolePainter(
-                      origin: widget.origin,
-                      sec: sec,
-                      bhGrow: bhGrow,
-                      insideVoid: insideVoid,
-                    ),
-                  ),
-                ),
-              ),
-
-              // Astronaut floating in space after everything is pulled in (7.0-10.0s)
-              if (insideVoid)
-                Center(
-                  child: TweenAnimationBuilder<double>(
-                    tween: Tween(begin: 0.25, end: 1.0),
-                    duration: const Duration(milliseconds: 650),
-                    curve: Curves.easeOutBack,
-                    builder: (context, s, child) =>
-                        Transform.scale(scale: s, child: child),
-                    child: SizedBox(
-                      width: isMobile ? 155 : 205,
-                      height: isMobile ? 155 : 205,
-                      child: Astronaut3DView(
-                        armSwing: math.sin(sec * 3.5) * 0.55,
-                        legSwing: math.cos(sec * 3.0) * 0.35,
-                        headYaw: math.sin(sec * 2.2) * 0.7,
-                        rotX: 0.15,
-                        rotY: math.sin(sec * 1.4) * 0.5,
-                        rotZ: math.sin(sec * 1.8) * 0.18,
-                        offset: vm.Vector3.zero(),
-                        scale: 0.95,
-                        showFlame: false,
+              children: [
+                Positioned.fill(
+                  child: RepaintBoundary(
+                    child: CustomPaint(
+                      painter: _BlackHolePainter(
+                        origin: widget.origin,
+                        sec: sec,
+                        bhGrow: bhGrow,
+                        insideVoid: insideVoid,
                       ),
                     ),
                   ),
                 ),
 
-              // Story Dialogue Banner
-              Positioned(
-                bottom: 38,
-                left: 20,
-                right: 20,
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 640),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 20,
-                        vertical: 16,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppTheme.cardSurface.withValues(alpha: 0.92),
-                        borderRadius: BorderRadius.circular(18),
-                        border: Border.all(
-                          color: lineColor.withValues(alpha: 0.7),
-                          width: 1.5,
+                // Astronaut floating in space after everything is pulled in (7.0-10.0s)
+                if (insideVoid)
+                  Center(
+                    child: TweenAnimationBuilder<double>(
+                      tween: Tween(begin: 0.25, end: 1.0),
+                      duration: const Duration(milliseconds: 650),
+                      curve: Curves.easeOutBack,
+                      builder: (context, s, child) =>
+                          Transform.scale(scale: s, child: child),
+                      child: SizedBox(
+                        width: isMobile ? 155 : 205,
+                        height: isMobile ? 155 : 205,
+                        child: Astronaut3DView(
+                          armSwing: math.sin(sec * 3.5) * 0.55,
+                          legSwing: math.cos(sec * 3.0) * 0.35,
+                          headYaw: math.sin(sec * 2.2) * 0.7,
+                          rotX: 0.15,
+                          rotY: math.sin(sec * 1.4) * 0.5,
+                          rotZ: math.sin(sec * 1.8) * 0.18,
+                          offset: vm.Vector3.zero(),
+                          scale: 0.95,
+                          showFlame: false,
                         ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: lineColor.withValues(alpha: 0.3),
-                            blurRadius: 24,
-                          ),
-                        ],
                       ),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            insideVoid
-                                ? 'LOST IN DEEP SPACE'
-                                : 'TURBO 4X // SINGULARITY',
-                            style: AppTheme.mono(
-                              size: 10.5,
-                              color: lineColor,
-                              weight: FontWeight.w700,
-                              letterSpacing: 1.4,
-                            ),
+                    ),
+                  ),
+
+                // Story Dialogue Banner
+                Positioned(
+                  bottom: 38,
+                  left: 20,
+                  right: 20,
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 640),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 20,
+                          vertical: 16,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppTheme.cardSurface.withValues(alpha: 0.92),
+                          borderRadius: BorderRadius.circular(18),
+                          border: Border.all(
+                            color: lineColor.withValues(alpha: 0.7),
+                            width: 1.5,
                           ),
-                          const SizedBox(height: 6),
-                          Text(
-                            line,
-                            style: AppTheme.heading(
-                              size: isMobile ? 16 : 19,
-                              color: AppTheme.textPrimary,
+                          boxShadow: [
+                            BoxShadow(
+                              color: lineColor.withValues(alpha: 0.3),
+                              blurRadius: 24,
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              insideVoid
+                                  ? 'LOST IN DEEP SPACE'
+                                  : 'TURBO 4X // SINGULARITY',
+                              style: AppTheme.mono(
+                                size: 10.5,
+                                color: lineColor,
+                                weight: FontWeight.w700,
+                                letterSpacing: 1.4,
+                              ),
+                            ),
+                            const SizedBox(height: 6),
+                            Text(
+                              line,
+                              style: AppTheme.heading(
+                                size: isMobile ? 16 : 19,
+                                color: AppTheme.textPrimary,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
                 ),
-              ),
-            ],
+              ],
             ),
           ),
         );
@@ -228,7 +233,9 @@ class _BlackHolePainter extends CustomPainter {
 
     final minDim = math.min(size.width, size.height);
     final ease = Curves.easeOutBack.transform(bhGrow);
-    final shrink = insideVoid ? (1.0 - ((sec - 7.0) / 3.0).clamp(0.0, 0.45)) : 1.0;
+    final shrink = insideVoid
+        ? (1.0 - ((sec - 7.0) / 3.0).clamp(0.0, 0.45))
+        : 1.0;
     final r = minDim * 0.14 * ease * shrink;
     if (r <= 2) return;
 
@@ -265,8 +272,9 @@ class _BlackHolePainter extends CustomPainter {
           ..style = PaintingStyle.stroke
           ..strokeWidth = 1.6
           ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4)
-          ..color = (i == 0 ? AppTheme.cyan : AppTheme.magenta)
-              .withValues(alpha: 0.45),
+          ..color = (i == 0 ? AppTheme.cyan : AppTheme.magenta).withValues(
+            alpha: 0.45,
+          ),
       );
     }
     canvas.restore();
@@ -296,14 +304,17 @@ class _BlackHolePainter extends CustomPainter {
     if (!insideVoid) {
       for (int i = 0; i < 28; i++) {
         final angle = (i / 28) * 2 * math.pi + sec * 2.2;
-        final dist = minDim * 0.55 * (1.0 - ((sec * 0.35 + (i % 6) * 0.16) % 1.0));
-        final pos = origin + Offset(math.cos(angle) * dist, math.sin(angle) * dist);
+        final dist =
+            minDim * 0.55 * (1.0 - ((sec * 0.35 + (i % 6) * 0.16) % 1.0));
+        final pos =
+            origin + Offset(math.cos(angle) * dist, math.sin(angle) * dist);
         canvas.drawCircle(
           pos,
           1.8,
           Paint()
-            ..color = (i.isEven ? AppTheme.cyan : AppTheme.magenta)
-                .withValues(alpha: 0.7),
+            ..color = (i.isEven ? AppTheme.cyan : AppTheme.magenta).withValues(
+              alpha: 0.7,
+            ),
         );
       }
     }

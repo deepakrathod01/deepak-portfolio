@@ -1,6 +1,8 @@
 import 'dart:math' as math;
-import 'package:flutter/material.dart';
+
+import 'package:material_ui/material_ui.dart';
 import 'package:vector_math/vector_math_64.dart' as vm;
+
 import '../theme/app_theme.dart';
 
 /// Clean, sculpted 3D-projected Astronaut renderer (no bubbly circles).
@@ -139,23 +141,23 @@ class _SculptedAstronautPainter extends CustomPainter {
           ..strokeCap = StrokeCap.round,
       );
       // Joint collar
-      canvas.drawCircle(
-        pMid,
-        widthTop * s * 0.42,
-        Paint()..color = suitDark,
-      );
+      canvas.drawCircle(pMid, widthTop * s * 0.42, Paint()..color = suitDark);
       // Glove / Boot tip
-      canvas.drawCircle(
-        pEnd,
-        widthEnd * s * 0.54,
-        Paint()..color = cuffColor,
-      );
+      canvas.drawCircle(pEnd, widthEnd * s * 0.54, Paint()..color = cuffColor);
     }
 
     // Compute articulated limb vectors
-    final lArmMid = vm.Vector3(-0.62, 0.12 - math.sin(armSwing) * 0.08, math.sin(armSwing) * 0.25);
+    final lArmMid = vm.Vector3(
+      -0.62,
+      0.12 - math.sin(armSwing) * 0.08,
+      math.sin(armSwing) * 0.25,
+    );
     final lArmEnd = vm.Vector3(-0.68, -0.22, math.sin(armSwing) * 0.48);
-    final rArmMid = vm.Vector3(0.62, 0.12 + math.sin(armSwing) * 0.08, -math.sin(armSwing) * 0.25);
+    final rArmMid = vm.Vector3(
+      0.62,
+      0.12 + math.sin(armSwing) * 0.08,
+      -math.sin(armSwing) * 0.25,
+    );
     final rArmEnd = vm.Vector3(0.68, -0.22, -math.sin(armSwing) * 0.48);
 
     final lLegMid = vm.Vector3(-0.24, -0.68, math.sin(legSwing) * 0.22);
@@ -212,11 +214,7 @@ class _SculptedAstronautPainter extends CustomPainter {
     final torsoCenter = proj(vm.Vector3(0, 0.08, 0));
     final ts = projScale(vm.Vector3(0, 0.08, 0));
     final torsoRect = RRect.fromRectAndCorners(
-      Rect.fromCenter(
-        center: torsoCenter,
-        width: 0.96 * ts,
-        height: 0.96 * ts,
-      ),
+      Rect.fromCenter(center: torsoCenter, width: 0.96 * ts, height: 0.96 * ts),
       topLeft: Radius.circular(0.34 * ts),
       topRight: Radius.circular(0.34 * ts),
       bottomLeft: Radius.circular(0.20 * ts),
@@ -327,11 +325,7 @@ class _SculptedAstronautPainter extends CustomPainter {
           ..shader = const LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [
-              Color(0xFF0EA5E9),
-              Color(0xFF0369A1),
-              Color(0xFF082F49),
-            ],
+            colors: [Color(0xFF0EA5E9), Color(0xFF0369A1), Color(0xFF082F49)],
           ).createShader(visorRect.outerRect),
       );
       // Visor specular highlight
@@ -386,11 +380,7 @@ class _SculptedAstronautPainter extends CustomPainter {
     final ps = projScale(vm.Vector3(0, 0.14, -0.44));
 
     final packRect = RRect.fromRectAndRadius(
-      Rect.fromCenter(
-        center: pCenter,
-        width: 0.72 * ps,
-        height: 0.78 * ps,
-      ),
+      Rect.fromCenter(center: pCenter, width: 0.72 * ps, height: 0.78 * ps),
       Radius.circular(0.14 * ps),
     );
     canvas.drawRRect(packRect, Paint()..color = packBody);
@@ -443,22 +433,23 @@ class _SculptedAstronautPainter extends CustomPainter {
         canvas.drawPath(
           flamePath,
           Paint()
-            ..shader = LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [
-                Colors.white,
-                AppTheme.cyan,
-                AppTheme.magenta.withValues(alpha: 0.0),
-              ],
-            ).createShader(
-              Rect.fromLTWH(
-                nozzlePos.dx - 0.1 * ps,
-                nozzlePos.dy,
-                0.2 * ps,
-                0.45 * ps,
-              ),
-            ),
+            ..shader =
+                LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Colors.white,
+                    AppTheme.cyan,
+                    AppTheme.magenta.withValues(alpha: 0.0),
+                  ],
+                ).createShader(
+                  Rect.fromLTWH(
+                    nozzlePos.dx - 0.1 * ps,
+                    nozzlePos.dy,
+                    0.2 * ps,
+                    0.45 * ps,
+                  ),
+                ),
         );
       }
     }

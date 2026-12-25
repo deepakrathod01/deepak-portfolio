@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+
 import '../theme/app_theme.dart';
 
 class SectionHeader extends StatelessWidget {
@@ -59,12 +60,7 @@ class SectionHeader extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 14),
-        Text(
-          title,
-          style: AppTheme.heading(
-            size: isMobile ? 28 : 40,
-          ),
-        ),
+        Text(title, style: AppTheme.heading(size: isMobile ? 28 : 40)),
         const SizedBox(height: 10),
         ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 640),

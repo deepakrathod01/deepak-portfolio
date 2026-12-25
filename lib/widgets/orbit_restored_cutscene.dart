@@ -1,6 +1,8 @@
 import 'dart:math' as math;
-import 'package:flutter/material.dart';
+
+import 'package:material_ui/material_ui.dart';
 import 'package:vector_math/vector_math_64.dart' as vm;
+
 import '../theme/app_theme.dart';
 import 'astronaut_3d_model.dart';
 
@@ -74,19 +76,20 @@ class _OrbitRestoredCutsceneState extends State<OrbitRestoredCutscene>
       duration: const Duration(seconds: 6),
     )..repeat();
 
-    _restoreController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 3200),
-    )
-      ..addListener(() {
-        widget.onRestoreProgress(_restoreController.value);
-      })
-      ..addStatusListener((status) {
-        if (status == AnimationStatus.completed && !_completed) {
-          _completed = true;
-          widget.onComplete();
-        }
-      });
+    _restoreController =
+        AnimationController(
+            vsync: this,
+            duration: const Duration(milliseconds: 3200),
+          )
+          ..addListener(() {
+            widget.onRestoreProgress(_restoreController.value);
+          })
+          ..addStatusListener((status) {
+            if (status == AnimationStatus.completed && !_completed) {
+              _completed = true;
+              widget.onComplete();
+            }
+          });
   }
 
   void _nextStep() {
@@ -119,27 +122,28 @@ class _OrbitRestoredCutsceneState extends State<OrbitRestoredCutscene>
 
         final (speaker, line, accent, btnLabel) = switch (_step) {
           0 => (
-              'COMMANDER DEEPAK',
-              'You actually pulled it off... thank you for saving my Orbit!',
-              AppTheme.amber,
-              'NEXT →',
-            ),
+            'COMMANDER DEEPAK',
+            'You actually pulled it off... thank you for saving my Orbit!',
+            AppTheme.amber,
+            'NEXT →',
+          ),
           1 => (
-              'ASTRONAUT',
-              'Couldn\'t have beaten that Alien Overlord without you, Commander!',
-              AppTheme.cyan,
-              'NEXT →',
-            ),
+            'ASTRONAUT',
+            'Couldn\'t have beaten that Alien Overlord without you, Commander!',
+            AppTheme.cyan,
+            'NEXT →',
+          ),
           _ => (
-              'DEEPAK & ASTRONAUT',
-              'CHEERS TO THE ORBIT! Ready to bring the world back?',
-              AppTheme.emerald,
-              'RESTORE ORBIT →',
-            ),
+            'DEEPAK & ASTRONAUT',
+            'CHEERS TO THE ORBIT! Ready to bring the world back?',
+            AppTheme.emerald,
+            'RESTORE ORBIT →',
+          ),
         };
 
-        final overlayOpacity =
-            restoreP > 0.72 ? ((1.0 - restoreP) / 0.28).clamp(0.0, 1.0) : 1.0;
+        final overlayOpacity = restoreP > 0.72
+            ? ((1.0 - restoreP) / 0.28).clamp(0.0, 1.0)
+            : 1.0;
 
         return IgnorePointer(
           ignoring: _restoring,
@@ -229,8 +233,9 @@ class _OrbitRestoredCutsceneState extends State<OrbitRestoredCutscene>
                                 vertical: 16,
                               ),
                               decoration: BoxDecoration(
-                                color:
-                                    AppTheme.cardSurface.withValues(alpha: 0.92),
+                                color: AppTheme.cardSurface.withValues(
+                                  alpha: 0.92,
+                                ),
                                 borderRadius: BorderRadius.circular(18),
                                 border: Border.all(
                                   color: accent.withValues(alpha: 0.7),
@@ -346,8 +351,9 @@ class _RestorePortalPainter extends CustomPainter {
           Paint()
             ..style = PaintingStyle.stroke
             ..strokeWidth = 2.0
-            ..color = (i.isEven ? AppTheme.emerald : AppTheme.cyan)
-                .withValues(alpha: 0.45 * bhScale),
+            ..color = (i.isEven ? AppTheme.emerald : AppTheme.cyan).withValues(
+              alpha: 0.45 * bhScale,
+            ),
         );
       }
 

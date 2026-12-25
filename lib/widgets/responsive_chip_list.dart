@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+
 import '../theme/app_theme.dart';
 
 /// Shows [children] as a horizontal scrollable row on mobile phones so chips
@@ -32,10 +33,6 @@ class ResponsiveChipList extends StatelessWidget {
       );
     }
 
-    return Wrap(
-      spacing: spacing,
-      runSpacing: runSpacing,
-      children: children,
-    );
+    return Wrap(spacing: spacing, runSpacing: runSpacing, children: children);
   }
 }

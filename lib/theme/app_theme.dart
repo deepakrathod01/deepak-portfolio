@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Cosmic Space & Orbit visual system for Deepak Rathod's portfolio.
 class AppTheme {
@@ -118,7 +118,10 @@ class AppTheme {
     return BoxDecoration(
       color: cardSurface.withValues(alpha: opacity),
       borderRadius: BorderRadius.circular(borderRadius),
-      border: Border.all(color: borderColor.withValues(alpha: 0.75), width: 1.2),
+      border: Border.all(
+        color: borderColor.withValues(alpha: 0.75),
+        width: 1.2,
+      ),
       boxShadow: [
         if (glowColor != null)
           BoxShadow(

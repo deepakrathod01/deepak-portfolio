@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+
 import '../theme/app_theme.dart';
 
 enum SkillCategory { all, mobile, web, backendAi, tools }
@@ -153,8 +154,7 @@ class PortfolioData {
       category: SkillCategory.mobile,
       proficiency: 0.96,
       color: AppTheme.cyan,
-      summary:
-          'Primary weapon of choice: custom Canvas 3D engines, smooth 60fps animations, responsive web & mobile apps.',
+      summary: 'Primary weapon of choice: custom Canvas 3D engines, smooth 60fps animations, responsive web & mobile apps.',
     ),
     SkillNode(
       name: 'Dart',
@@ -162,8 +162,7 @@ class PortfolioData {
       category: SkillCategory.mobile,
       proficiency: 0.95,
       color: Color(0xFF00B4AB),
-      summary:
-          'Null-safe async architecture, isolates, clean domain modeling, and high-performance UI state pipelines.',
+      summary: 'Null-safe async architecture, isolates, clean domain modeling, and high-performance UI state pipelines.',
     ),
     SkillNode(
       name: 'React Native',
@@ -171,8 +170,7 @@ class PortfolioData {
       category: SkillCategory.mobile,
       proficiency: 0.86,
       color: AppTheme.indigo,
-      summary:
-          'Cross-platform iOS/Android builds with native bridge modules, navigation flows, and smooth gesture animations.',
+      summary: 'Cross-platform iOS/Android builds with native bridge modules, navigation flows, and smooth gesture animations.',
     ),
     SkillNode(
       name: 'Next.js',
@@ -180,8 +178,7 @@ class PortfolioData {
       category: SkillCategory.web,
       proficiency: 0.88,
       color: Color(0xFFE2E8F0),
-      summary:
-          'SSR/SSG web applications, App Router, API routes, SEO optimization, and rapid full-stack delivery.',
+      summary: 'SSR/SSG web applications, App Router, API routes, SEO optimization, and rapid full-stack delivery.',
     ),
     SkillNode(
       name: 'React',
@@ -189,8 +186,7 @@ class PortfolioData {
       category: SkillCategory.web,
       proficiency: 0.90,
       color: Color(0xFF61DAFB),
-      summary:
-          'Component-driven architecture, hooks, state orchestration, and interactive dashboards.',
+      summary: 'Component-driven architecture, hooks, state orchestration, and interactive dashboards.',
     ),
     SkillNode(
       name: 'JavaScript',
@@ -198,8 +194,7 @@ class PortfolioData {
       category: SkillCategory.web,
       proficiency: 0.90,
       color: AppTheme.amber,
-      summary:
-          'Modern ES6+, async/await patterns, DOM mastery, and full-stack JS/TS tooling.',
+      summary: 'Modern ES6+, async/await patterns, DOM mastery, and full-stack JS/TS tooling.',
     ),
     SkillNode(
       name: 'Python',
@@ -207,8 +202,7 @@ class PortfolioData {
       category: SkillCategory.backendAi,
       proficiency: 0.85,
       color: Color(0xFF4ADE80),
-      summary:
-          'FastAPI/Flask microservices, automation scripts, data pipelines, and LLM/AI backend integrations.',
+      summary: 'FastAPI/Flask microservices, automation scripts, data pipelines, and LLM/AI backend integrations.',
     ),
     SkillNode(
       name: 'Riverpod & Bloc',
@@ -216,8 +210,7 @@ class PortfolioData {
       category: SkillCategory.mobile,
       proficiency: 0.92,
       color: AppTheme.magenta,
-      summary:
-          'Predictable reactive state management for scalable multi-module Flutter applications.',
+      summary: 'Predictable reactive state management for scalable multi-module Flutter applications.',
     ),
     SkillNode(
       name: 'Firebase & Supabase',
@@ -225,8 +218,7 @@ class PortfolioData {
       category: SkillCategory.backendAi,
       proficiency: 0.88,
       color: Color(0xFFFB923C),
-      summary:
-          'Auth, real-time Firestore/Postgres, cloud functions, push notifications, and storage.',
+      summary: 'Auth, real-time Firestore/Postgres, cloud functions, push notifications, and storage.',
     ),
     SkillNode(
       name: 'AI / LLM APIs',
@@ -234,8 +226,7 @@ class PortfolioData {
       category: SkillCategory.backendAi,
       proficiency: 0.86,
       color: Color(0xFFC084FC),
-      summary:
-          'Streaming AI chat UX, prompt pipelines, vector search integration, and intelligent automation.',
+      summary: 'Streaming AI chat UX, prompt pipelines, vector search integration, and intelligent automation.',
     ),
     SkillNode(
       name: 'REST & GraphQL',
@@ -243,8 +234,7 @@ class PortfolioData {
       category: SkillCategory.backendAi,
       proficiency: 0.90,
       color: AppTheme.emerald,
-      summary:
-          'Clean repository layers, caching, pagination, WebSockets, and resilient offline-first sync.',
+      summary: 'Clean repository layers, caching, pagination, WebSockets, and resilient offline-first sync.',
     ),
     SkillNode(
       name: 'Git, CI/CD & Figma',
@@ -252,8 +242,7 @@ class PortfolioData {
       category: SkillCategory.tools,
       proficiency: 0.88,
       color: Color(0xFFF43F5E),
-      summary:
-          'GitHub Actions workflows, pixel-accurate Figma-to-Flutter translation, and automated releases.',
+      summary: 'GitHub Actions workflows, pixel-accurate Figma-to-Flutter translation, and automated releases.',
     ),
     SkillNode(
       name: 'MySQL',
@@ -261,8 +250,7 @@ class PortfolioData {
       category: SkillCategory.backendAi,
       proficiency: 0.88,
       color: Color(0xFF38BDF8),
-      summary:
-          'Relational schema design, joins, indexing, stored queries, and production backend data modeling.',
+      summary: 'Relational schema design, joins, indexing, stored queries, and production backend data modeling.',
     ),
     SkillNode(
       name: 'MongoDB',
@@ -270,8 +258,7 @@ class PortfolioData {
       category: SkillCategory.backendAi,
       proficiency: 0.86,
       color: Color(0xFF22C55E),
-      summary:
-          'NoSQL document modeling, aggregation pipelines, Atlas cloud clusters, and flexible app schemas.',
+      summary: 'NoSQL document modeling, aggregation pipelines, Atlas cloud clusters, and flexible app schemas.',
     ),
     SkillNode(
       name: 'Play Console & App Store',
@@ -279,8 +266,7 @@ class PortfolioData {
       category: SkillCategory.tools,
       proficiency: 0.92,
       color: AppTheme.emerald,
-      summary:
-          'End-to-end Android & iOS release pipelines: signing, internal/closed testing, store listings, and production rollouts.',
+      summary: 'End-to-end Android & iOS release pipelines: signing, internal/closed testing, store listings, and production rollouts.',
     ),
     SkillNode(
       name: 'Web Apps & PWAs',
@@ -288,8 +274,7 @@ class PortfolioData {
       category: SkillCategory.web,
       proficiency: 0.91,
       color: AppTheme.cyan,
-      summary:
-          'Responsive Flutter Web, React & Next.js web applications deployed with fast load times and SEO.',
+      summary: 'Responsive Flutter Web, React & Next.js web applications deployed with fast load times and SEO.',
     ),
   ];
 
@@ -302,8 +287,7 @@ class PortfolioData {
       location: 'Virar, Maharashtra',
       badge: 'EDUCATION',
       accentColor: AppTheme.emerald,
-      summary:
-          'Built a rock-solid foundation in computer science, data structures, networking, database systems, and software engineering.',
+      summary: 'Built a rock-solid foundation in computer science, data structures, networking, database systems, and software engineering.',
       highlights: [
         'Mastered core programming logic, OOP principles, DBMS, and web technologies.',
         'Transitioned academic concepts into real-world mobile and web applications.',
@@ -319,14 +303,20 @@ class PortfolioData {
       location: 'Navi Mumbai, Maharashtra',
       badge: 'INDUSTRY LAUNCH',
       accentColor: AppTheme.cyan,
-      summary:
-          'Shipped production mobile and web experiences in a fast-paced agency environment, owning end-to-end UI architecture and API integrations.',
+      summary: 'Shipped production mobile and web experiences in a fast-paced agency environment, owning end-to-end UI architecture and API integrations.',
       highlights: [
         'Engineered responsive Flutter & React Native screens with fluid 60fps transitions.',
         'Integrated RESTful APIs, authentication flows, and clean state management.',
         'Collaborated with designers & backend teams to deliver client-ready builds on schedule.',
       ],
-      stack: ['Flutter', 'Dart', 'React Native', 'REST APIs', 'Firebase', 'Git'],
+      stack: [
+        'Flutter',
+        'Dart',
+        'React Native',
+        'REST APIs',
+        'Firebase',
+        'Git',
+      ],
     ),
     JourneyMilestone(
       stepNumber: '03',
@@ -337,8 +327,7 @@ class PortfolioData {
       badge: 'CURRENT ORBIT',
       accentColor: AppTheme.magenta,
       isCurrent: true,
-      summary:
-          'Building next-generation AI-powered applications and intelligent user interfaces combining Flutter, modern web stacks, and Python AI backends.',
+      summary: 'Building next-generation AI-powered applications and intelligent user interfaces combining Flutter, modern web stacks, and Python AI backends.',
       highlights: [
         'Developing sleek, real-time AI interfaces with streaming responses and rich motion UI.',
         'Bridging Flutter frontends with Python-driven AI/LLM services and scalable APIs.',
@@ -356,10 +345,8 @@ class PortfolioData {
       category: 'Flutter',
       accentColor: AppTheme.cyan,
       icon: Icons.hub_rounded,
-      description:
-          'Production CRM and business productivity app on Google Play Store built with Flutter to help teams manage leads, calls, tasks, attendance, and internal coordination in one place.',
-      architectureNote:
-          'Modular Flutter architecture with biometric authentication, real-time call/follow-up notifications, and structured CRM workflows.',
+      description: 'Production CRM and business productivity app on Google Play Store built with Flutter to help teams manage leads, calls, tasks, attendance, and internal coordination in one place.',
+      architectureNote: 'Modular Flutter architecture with biometric authentication, real-time call/follow-up notifications, and structured CRM workflows.',
       features: [
         'Lead, contact & company record management with comments and mentions',
         'Call scheduling, follow-up tracking & call-related notifications',
@@ -368,8 +355,7 @@ class PortfolioData {
       ],
       stack: ['Flutter', 'Dart', 'REST APIs', 'Biometric Auth', 'Play Store'],
       repoUrl: githubUrl,
-      liveUrl:
-          'https://play.google.com/store/apps/details?id=com.saiashirwad.informatiaOne&hl=en_IN',
+      liveUrl: 'https://play.google.com/store/apps/details?id=com.saiashirwad.informatiaOne&hl=en_IN',
     ),
     PortfolioProject(
       id: 'dermx',
@@ -378,10 +364,8 @@ class PortfolioData {
       category: 'Web + Python',
       accentColor: AppTheme.magenta,
       icon: Icons.biotech_rounded,
-      description:
-          'Web application built at Informatia AI combining a responsive Flutter Web frontend with Python-powered backend services and AI workflows.',
-      architectureNote:
-          'Flutter Web client communicating with Python APIs for fast, responsive data processing and interactive UI workflows.',
+      description: 'Web application built at Informatia AI combining a responsive Flutter Web frontend with Python-powered backend services and AI workflows.',
+      architectureNote: 'Flutter Web client communicating with Python APIs for fast, responsive data processing and interactive UI workflows.',
       features: [
         'Responsive Flutter Web interface built for desktop and mobile browsers',
         'Python-powered backend processing and API integration',
@@ -397,32 +381,28 @@ class PortfolioData {
     AchievementItem(
       title: 'B.Sc. Information Technology',
       subtitle: 'Viva College, Virar',
-      detail:
-          'Completed Bachelor of Science in Information Technology, building strong fundamentals in software engineering and CS.',
+      detail: 'Completed Bachelor of Science in Information Technology, building strong fundamentals in software engineering and CS.',
       icon: Icons.school_rounded,
       color: AppTheme.emerald,
     ),
     AchievementItem(
       title: 'Production Industry Experience',
       subtitle: 'Stew Digital & Informatia AI',
-      detail:
-          'Hands-on delivery across agency mobile apps (6 months) and current AI-driven product engineering.',
+      detail: 'Hands-on delivery across agency mobile apps (6 months) and current AI-driven product engineering.',
       icon: Icons.rocket_launch_rounded,
       color: AppTheme.cyan,
     ),
     AchievementItem(
       title: 'Multi-Stack Versatility',
       subtitle: 'Mobile + Web + AI',
-      detail:
-          'Fluent across Flutter, Dart, React Native, React, Next.js, JavaScript, and Python.',
+      detail: 'Fluent across Flutter, Dart, React Native, React, Next.js, JavaScript, and Python.',
       icon: Icons.layers_rounded,
       color: AppTheme.indigo,
     ),
     AchievementItem(
       title: 'Custom 3D & Motion UI',
       subtitle: '60fps Flutter Canvas',
-      detail:
-          'Specialized in turning standard UIs into memorable, interactive 3D and motion-driven experiences.',
+      detail: 'Specialized in turning standard UIs into memorable, interactive 3D and motion-driven experiences.',
       icon: Icons.view_in_ar_rounded,
       color: AppTheme.magenta,
     ),

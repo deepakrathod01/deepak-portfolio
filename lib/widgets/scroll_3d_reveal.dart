@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Scroll-triggered 3D perspective entrance wrapper.
 /// Smoothly tilts and rises a section into view when it enters the viewport.
@@ -29,10 +29,7 @@ class _Scroll3DRevealState extends State<Scroll3DReveal>
       vsync: this,
       duration: const Duration(milliseconds: 720),
     );
-    _anim = CurvedAnimation(
-      parent: _controller,
-      curve: Curves.easeOutCubic,
-    );
+    _anim = CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic);
     WidgetsBinding.instance.addPostFrameCallback((_) => _checkVisibility());
   }
 

@@ -1,7 +1,8 @@
 import 'dart:async';
 import 'dart:js_interop';
-import 'dart:typed_data';
+
 import 'package:web/web.dart' as web;
+
 import 'attachment_model.dart';
 
 Future<List<PickedAttachment>> pickWebAttachments() async {
@@ -24,11 +25,13 @@ Future<List<PickedAttachment>> pickWebAttachments() async {
       if (file == null) continue;
       final buffer = await file.arrayBuffer().toDart;
       final bytes = buffer.toDart.asUint8List();
-      results.add(PickedAttachment(
-        name: file.name,
-        bytes: bytes,
-        sizeBytes: bytes.length,
-      ));
+      results.add(
+        PickedAttachment(
+          name: file.name,
+          bytes: bytes,
+          sizeBytes: bytes.length,
+        ),
+      );
     }
 
     if (!completer.isCompleted) completer.complete(results);

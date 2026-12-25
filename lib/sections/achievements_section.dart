@@ -1,5 +1,7 @@
 import 'dart:math' as math;
-import 'package:flutter/material.dart';
+
+import 'package:material_ui/material_ui.dart';
+
 import '../data/portfolio_data.dart';
 import '../theme/app_theme.dart';
 import '../widgets/responsive_chip_list.dart';
@@ -108,8 +110,7 @@ class _AchievementsSectionState extends State<AchievementsSection>
               const SectionHeader(
                 tag: '05 // Education & Life Radar',
                 title: 'Credentials & Off-Duty Orbits',
-                subtitle:
-                    'Switch between Education/Milestones and Life Hobbies, or tap any radar blip to lock telemetry.',
+                subtitle: 'Switch between Education/Milestones and Life Hobbies, or tap any radar blip to lock telemetry.',
                 accentColor: AppTheme.emerald,
               ),
               const SizedBox(height: 22),
@@ -168,8 +169,10 @@ class _AchievementsSectionState extends State<AchievementsSection>
                               constraints.maxWidth,
                               constraints.maxHeight,
                             );
-                            final center =
-                                Offset(rSize.width / 2, rSize.height / 2);
+                            final center = Offset(
+                              rSize.width / 2,
+                              rSize.height / 2,
+                            );
                             final maxR =
                                 math.min(rSize.width, rSize.height) * 0.44;
 
@@ -181,7 +184,8 @@ class _AchievementsSectionState extends State<AchievementsSection>
                                     return CustomPaint(
                                       size: rSize,
                                       painter: _OrbitalRadarPainter(
-                                        sweepAngle: _radarController.value *
+                                        sweepAngle:
+                                            _radarController.value *
                                             2 *
                                             math.pi,
                                         activeColor: active.color,
@@ -201,12 +205,7 @@ class _AchievementsSectionState extends State<AchievementsSection>
                                 ),
                                 // Interactive Blips
                                 for (int i = 0; i < blips.length; i++)
-                                  _buildRadarBlip(
-                                    i,
-                                    blips[i],
-                                    center,
-                                    maxR,
-                                  ),
+                                  _buildRadarBlip(i, blips[i], center, maxR),
                               ],
                             );
                           },
@@ -234,8 +233,9 @@ class _AchievementsSectionState extends State<AchievementsSection>
                                     color: active.color.withValues(alpha: 0.16),
                                     borderRadius: BorderRadius.circular(14),
                                     border: Border.all(
-                                      color:
-                                          active.color.withValues(alpha: 0.5),
+                                      color: active.color.withValues(
+                                        alpha: 0.5,
+                                      ),
                                     ),
                                   ),
                                   child: Icon(
@@ -262,7 +262,8 @@ class _AchievementsSectionState extends State<AchievementsSection>
                                       Text(
                                         active.title,
                                         style: AppTheme.heading(
-                                            size: isMobile ? 20 : 25),
+                                          size: isMobile ? 20 : 25,
+                                        ),
                                       ),
                                     ],
                                   ),
@@ -309,8 +310,9 @@ class _AchievementsSectionState extends State<AchievementsSection>
                                     onTap: () =>
                                         setState(() => _selectedIndex = i),
                                     child: AnimatedContainer(
-                                      duration:
-                                          const Duration(milliseconds: 160),
+                                      duration: const Duration(
+                                        milliseconds: 160,
+                                      ),
                                       padding: const EdgeInsets.symmetric(
                                         horizontal: 12,
                                         vertical: 7,
@@ -318,8 +320,9 @@ class _AchievementsSectionState extends State<AchievementsSection>
                                       decoration: BoxDecoration(
                                         color: sel
                                             ? b.color.withValues(alpha: 0.2)
-                                            : Colors.white
-                                                .withValues(alpha: 0.04),
+                                            : Colors.white.withValues(
+                                                alpha: 0.04,
+                                              ),
                                         borderRadius: BorderRadius.circular(10),
                                         border: Border.all(
                                           color: sel
@@ -502,9 +505,7 @@ class _ModeTab extends StatelessWidget {
                 ? accent.withValues(alpha: 0.18)
                 : AppTheme.cardSurface.withValues(alpha: 0.72),
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: selected ? accent : AppTheme.cardBorder,
-            ),
+            border: Border.all(color: selected ? accent : AppTheme.cardBorder),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,

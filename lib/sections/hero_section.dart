@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:math' as math;
-import 'package:flutter/material.dart';
+
+import 'package:material_ui/material_ui.dart';
+
 import '../data/portfolio_data.dart';
 import '../theme/app_theme.dart';
 import '../utils/url_helper.dart';
@@ -105,8 +107,10 @@ class _HeroSectionState extends State<HeroSection>
 
   void _onOrbitTick() {
     final now = DateTime.now();
-    final dt = (now.difference(_lastTick).inMicroseconds / 1000000.0)
-        .clamp(0.0, 0.05);
+    final dt = (now.difference(_lastTick).inMicroseconds / 1000000.0).clamp(
+      0.0,
+      0.05,
+    );
     _lastTick = now;
 
     // Continuous phase accumulation so changing speed never jumps or restarts!
@@ -175,8 +179,10 @@ class _HeroSectionState extends State<HeroSection>
     final isMobile = AppTheme.isMobile(context);
     final width = AppTheme.contentWidth(context);
     final currentRole = PortfolioData.heroRoles[_roleIndex];
-    final visibleRole =
-        currentRole.substring(0, _charCount.clamp(0, currentRole.length));
+    final visibleRole = currentRole.substring(
+      0,
+      _charCount.clamp(0, currentRole.length),
+    );
 
     return Container(
       width: double.infinity,
@@ -303,13 +309,17 @@ class _HeroSectionState extends State<HeroSection>
                               label: 'Resume',
                               icon: Icons.description_rounded,
                               onTap: () => openExternalUrl(
-                                  context, PortfolioData.resumeUrl),
+                                context,
+                                PortfolioData.resumeUrl,
+                              ),
                             ),
                             _GlassActionButton(
                               label: 'GitHub',
                               icon: Icons.code_rounded,
                               onTap: () => openExternalUrl(
-                                  context, PortfolioData.githubUrl),
+                                context,
+                                PortfolioData.githubUrl,
+                              ),
                             ),
                             _GlassActionButton(
                               label: 'Hire Me',
@@ -347,16 +357,22 @@ class _HeroSectionState extends State<HeroSection>
                                   builder: (context, _) {
                                     final t = _spinPhase;
                                     final boxSize = isMobile ? 280.0 : 380.0;
-                                    final center =
-                                        Offset(boxSize / 2, boxSize / 2);
+                                    final center = Offset(
+                                      boxSize / 2,
+                                      boxSize / 2,
+                                    );
                                     final radius = boxSize * 0.27;
                                     final rx = _dragRotX + math.sin(t) * 0.3;
                                     final ry = _dragRotY + t;
                                     final rz = t * 0.4;
-                                    final collapse =
-                                        widget.orbitCollapse.clamp(0.0, 1.0);
-                                    final orbitScale =
-                                        (1.0 - collapse).clamp(0.0, 1.0);
+                                    final collapse = widget.orbitCollapse.clamp(
+                                      0.0,
+                                      1.0,
+                                    );
+                                    final orbitScale = (1.0 - collapse).clamp(
+                                      0.0,
+                                      1.0,
+                                    );
 
                                     return Opacity(
                                       opacity: orbitScale,
@@ -375,9 +391,11 @@ class _HeroSectionState extends State<HeroSection>
                                                   rotZ: rz,
                                                 ),
                                               ),
-                                              for (int i = 0;
-                                                  i < _orbitItems.length;
-                                                  i++)
+                                              for (
+                                                int i = 0;
+                                                i < _orbitItems.length;
+                                                i++
+                                              )
                                                 _buildOrbitNode(
                                                   i,
                                                   _orbitItems[i],
@@ -411,12 +429,12 @@ class _HeroSectionState extends State<HeroSection>
                                   vertical: 11,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: AppTheme.cardSurface
-                                      .withValues(alpha: 0.84),
+                                  color: AppTheme.cardSurface.withValues(
+                                    alpha: 0.84,
+                                  ),
                                   borderRadius: BorderRadius.circular(14),
                                   border: Border.all(
-                                    color: _orbitItems[_selectedOrbitNode]
-                                        .color
+                                    color: _orbitItems[_selectedOrbitNode].color
                                         .withValues(alpha: 0.5),
                                   ),
                                 ),
@@ -475,16 +493,19 @@ class _HeroSectionState extends State<HeroSection>
                                     ),
                                     decoration: BoxDecoration(
                                       color: _turboStep >= 3
-                                          ? AppTheme.magenta
-                                              .withValues(alpha: 0.22)
-                                          : AppTheme.cyan
-                                              .withValues(alpha: 0.12),
+                                          ? AppTheme.magenta.withValues(
+                                              alpha: 0.22,
+                                            )
+                                          : AppTheme.cyan.withValues(
+                                              alpha: 0.12,
+                                            ),
                                       borderRadius: BorderRadius.circular(999),
                                       border: Border.all(
                                         color: _turboStep >= 3
                                             ? AppTheme.magenta
-                                            : AppTheme.cyan
-                                                .withValues(alpha: 0.5),
+                                            : AppTheme.cyan.withValues(
+                                                alpha: 0.5,
+                                              ),
                                       ),
                                     ),
                                     child: Text(
@@ -704,10 +725,7 @@ class _LocationStatusPill extends StatelessWidget {
             child: Text(
               '${PortfolioData.location}  •  Informatia AI Pvt. Ltd.',
               overflow: TextOverflow.ellipsis,
-              style: AppTheme.mono(
-                size: 12,
-                color: AppTheme.textPrimary,
-              ),
+              style: AppTheme.mono(size: 12, color: AppTheme.textPrimary),
             ),
           ),
         ],
@@ -924,12 +942,36 @@ class _Hero3DGyroPainter extends CustomPainter {
     ];
 
     const edges = <List<int>>[
-      [0, 11], [0, 5], [0, 1], [0, 7], [0, 10],
-      [1, 5], [5, 11], [11, 10], [10, 7], [7, 1],
-      [3, 9], [3, 4], [3, 2], [3, 6], [3, 8],
-      [4, 9], [9, 8], [8, 6], [6, 2], [2, 4],
-      [1, 9], [5, 4], [11, 2], [10, 6], [7, 8],
-      [9, 5], [4, 11], [2, 10], [6, 7], [8, 1],
+      [0, 11],
+      [0, 5],
+      [0, 1],
+      [0, 7],
+      [0, 10],
+      [1, 5],
+      [5, 11],
+      [11, 10],
+      [10, 7],
+      [7, 1],
+      [3, 9],
+      [3, 4],
+      [3, 2],
+      [3, 6],
+      [3, 8],
+      [4, 9],
+      [9, 8],
+      [8, 6],
+      [6, 2],
+      [2, 4],
+      [1, 9],
+      [5, 4],
+      [11, 2],
+      [10, 6],
+      [7, 8],
+      [9, 5],
+      [4, 11],
+      [2, 10],
+      [6, 7],
+      [8, 1],
     ];
 
     final rotated = rawVerts.map((v) {
@@ -945,9 +987,30 @@ class _Hero3DGyroPainter extends CustomPainter {
     }).toList();
 
     // Draw 3 tilted orbital rings
-    _drawOrbitalRing(canvas, center, radius * 1.48, rotX + 0.6, rotY, AppTheme.cyan);
-    _drawOrbitalRing(canvas, center, radius * 1.65, rotX - 0.9, rotY * 0.7, AppTheme.magenta);
-    _drawOrbitalRing(canvas, center, radius * 1.3, rotX + 1.4, -rotY * 0.8, AppTheme.indigo);
+    _drawOrbitalRing(
+      canvas,
+      center,
+      radius * 1.48,
+      rotX + 0.6,
+      rotY,
+      AppTheme.cyan,
+    );
+    _drawOrbitalRing(
+      canvas,
+      center,
+      radius * 1.65,
+      rotX - 0.9,
+      rotY * 0.7,
+      AppTheme.magenta,
+    );
+    _drawOrbitalRing(
+      canvas,
+      center,
+      radius * 1.3,
+      rotX + 1.4,
+      -rotY * 0.8,
+      AppTheme.indigo,
+    );
 
     // Draw icosahedron edges with depth-based opacity
     final edgePaint = Paint()
@@ -961,8 +1024,11 @@ class _Hero3DGyroPainter extends CustomPainter {
       final depthAlpha = ((avgZ + radius) / (2 * radius)).clamp(0.18, 0.95);
 
       edgePaint
-        ..color = Color.lerp(AppTheme.indigo, AppTheme.cyan, depthAlpha)!
-            .withValues(alpha: depthAlpha)
+        ..color = Color.lerp(
+          AppTheme.indigo,
+          AppTheme.cyan,
+          depthAlpha,
+        )!.withValues(alpha: depthAlpha)
         ..strokeWidth = 1.1 + depthAlpha * 1.4;
 
       canvas.drawLine(
@@ -1049,11 +1115,7 @@ class _Hero3DGyroPainter extends CustomPainter {
 
     canvas.drawPath(path, paint);
     if (satellite != null) {
-      canvas.drawCircle(
-        satellite,
-        4.5,
-        Paint()..color = color,
-      );
+      canvas.drawCircle(satellite, 4.5, Paint()..color = color);
       canvas.drawCircle(
         satellite,
         9,

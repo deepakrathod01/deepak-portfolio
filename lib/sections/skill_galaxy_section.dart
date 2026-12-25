@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:math' as math;
-import 'package:flutter/material.dart';
+
+import 'package:material_ui/material_ui.dart';
+
 import '../data/portfolio_data.dart';
 import '../theme/app_theme.dart';
 import '../widgets/responsive_chip_list.dart';
@@ -194,8 +196,7 @@ class _SkillGalaxySectionState extends State<SkillGalaxySection>
               const SectionHeader(
                 tag: '02 // Orbital Arsenal',
                 title: 'Tech Stack & Skill Orbit',
-                subtitle:
-                    'Planets smoothly glide to center one-by-one in random order. Drag to explore or tap any skill to bring it front-and-center.',
+                subtitle: 'Planets smoothly glide to center one-by-one in random order. Drag to explore or tap any skill to bring it front-and-center.',
                 accentColor: AppTheme.cyan,
               ),
               const SizedBox(height: 20),
@@ -237,197 +238,205 @@ class _SkillGalaxySectionState extends State<SkillGalaxySection>
                   direction: isMobile ? Axis.vertical : Axis.horizontal,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                  // 3D Spherical Skill Galaxy
-                  Expanded(
-                    flex: isMobile ? 0 : 6,
-                    child: GestureDetector(
-                      onPanStart: (_) {
-                        _isDragging = true;
-                        _hasTarget = false;
-                      },
-                      onPanEnd: (_) {
-                        _isDragging = false;
-                        _selectFrontMostSkill();
-                        _focusSkill(_activeSkill, skills);
-                        _startAutoFlowTimer();
-                      },
-                      onPanCancel: () {
-                        _isDragging = false;
-                      },
-                      onPanUpdate: (details) {
-                        setState(() {
-                          _rotY += details.delta.dx * 0.011;
-                          _rotX = (_rotX + details.delta.dy * 0.011)
-                              .clamp(-1.3, 1.3);
-                        });
-                        _selectFrontMostSkill();
-                      },
-                      child: MouseRegion(
-                        cursor: SystemMouseCursors.grab,
-                        child: Container(
-                          height: isMobile ? 350 : 440,
-                          decoration: AppTheme.glassCard(
-                            borderRadius: 24,
-                            opacity: 0.45,
-                            glowColor: _activeSkill.color,
-                          ),
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(24),
-                            child: LayoutBuilder(
-                              builder: (context, constraints) {
-                                return _GalaxySphereView(
-                                  size: Size(
-                                    constraints.maxWidth,
-                                    constraints.maxHeight,
-                                  ),
-                                  skills: skills,
-                                  activeSkill: _activeSkill,
-                                  rotX: _rotX,
-                                  rotY: _rotY,
-                                  onSelectSkill: _onUserSelectSkill,
-                                );
-                              },
+                    // 3D Spherical Skill Galaxy
+                    Expanded(
+                      flex: isMobile ? 0 : 6,
+                      child: GestureDetector(
+                        onPanStart: (_) {
+                          _isDragging = true;
+                          _hasTarget = false;
+                        },
+                        onPanEnd: (_) {
+                          _isDragging = false;
+                          _selectFrontMostSkill();
+                          _focusSkill(_activeSkill, skills);
+                          _startAutoFlowTimer();
+                        },
+                        onPanCancel: () {
+                          _isDragging = false;
+                        },
+                        onPanUpdate: (details) {
+                          setState(() {
+                            _rotY += details.delta.dx * 0.011;
+                            _rotX = (_rotX + details.delta.dy * 0.011).clamp(
+                              -1.3,
+                              1.3,
+                            );
+                          });
+                          _selectFrontMostSkill();
+                        },
+                        child: MouseRegion(
+                          cursor: SystemMouseCursors.grab,
+                          child: Container(
+                            height: isMobile ? 350 : 440,
+                            decoration: AppTheme.glassCard(
+                              borderRadius: 24,
+                              opacity: 0.45,
+                              glowColor: _activeSkill.color,
+                            ),
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(24),
+                              child: LayoutBuilder(
+                                builder: (context, constraints) {
+                                  return _GalaxySphereView(
+                                    size: Size(
+                                      constraints.maxWidth,
+                                      constraints.maxHeight,
+                                    ),
+                                    skills: skills,
+                                    activeSkill: _activeSkill,
+                                    rotX: _rotX,
+                                    rotY: _rotY,
+                                    onSelectSkill: _onUserSelectSkill,
+                                  );
+                                },
+                              ),
                             ),
                           ),
                         ),
                       ),
                     ),
-                  ),
-                  SizedBox(width: isMobile ? 0 : 28, height: isMobile ? 24 : 0),
-                  // Active Skill Telemetry Inspector
-                  Expanded(
-                    flex: isMobile ? 0 : 5,
-                    child: Tilt3DCard(
-                      glowColor: _activeSkill.color,
-                      padding: const EdgeInsets.all(26),
-                      child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 10,
-                                      vertical: 5,
+                    SizedBox(
+                      width: isMobile ? 0 : 28,
+                      height: isMobile ? 24 : 0,
+                    ),
+                    // Active Skill Telemetry Inspector
+                    Expanded(
+                      flex: isMobile ? 0 : 5,
+                      child: Tilt3DCard(
+                        glowColor: _activeSkill.color,
+                        padding: const EdgeInsets.all(26),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                    vertical: 5,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: _activeSkill.color.withValues(
+                                      alpha: 0.16,
                                     ),
-                                    decoration: BoxDecoration(
-                                      color: _activeSkill.color
-                                          .withValues(alpha: 0.16),
-                                      borderRadius: BorderRadius.circular(8),
-                                      border: Border.all(
-                                        color: _activeSkill.color
-                                            .withValues(alpha: 0.5),
-                                      ),
-                                    ),
-                                    child: Text(
-                                      'CENTERED NODE',
-                                      style: AppTheme.mono(
-                                        size: 11,
-                                        color: _activeSkill.color,
-                                        weight: FontWeight.w700,
+                                    borderRadius: BorderRadius.circular(8),
+                                    border: Border.all(
+                                      color: _activeSkill.color.withValues(
+                                        alpha: 0.5,
                                       ),
                                     ),
                                   ),
-                                  Text(
-                                    '${(_activeSkill.proficiency * 100).round()}%',
+                                  child: Text(
+                                    'CENTERED NODE',
                                     style: AppTheme.mono(
-                                      size: 20,
+                                      size: 11,
                                       color: _activeSkill.color,
                                       weight: FontWeight.w700,
                                     ),
                                   ),
-                                ],
-                              ),
-                              const SizedBox(height: 18),
-                              Text(
-                                _activeSkill.name,
-                                style: AppTheme.heading(size: 28),
-                              ),
-                              const SizedBox(height: 10),
-                              Text(
-                                _activeSkill.summary,
-                                style: const TextStyle(
-                                  fontSize: 15,
-                                  color: AppTheme.textSecondary,
-                                  height: 1.6,
                                 ),
-                              ),
-                              const SizedBox(height: 20),
-                              ClipRRect(
-                                borderRadius: BorderRadius.circular(999),
-                                child: LinearProgressIndicator(
-                                  value: _activeSkill.proficiency,
-                                  minHeight: 8,
-                                  backgroundColor:
-                                      Colors.white.withValues(alpha: 0.08),
-                                  valueColor: AlwaysStoppedAnimation<Color>(
-                                    _activeSkill.color,
+                                Text(
+                                  '${(_activeSkill.proficiency * 100).round()}%',
+                                  style: AppTheme.mono(
+                                    size: 20,
+                                    color: _activeSkill.color,
+                                    weight: FontWeight.w700,
                                   ),
                                 ),
+                              ],
+                            ),
+                            const SizedBox(height: 18),
+                            Text(
+                              _activeSkill.name,
+                              style: AppTheme.heading(size: 28),
+                            ),
+                            const SizedBox(height: 10),
+                            Text(
+                              _activeSkill.summary,
+                              style: const TextStyle(
+                                fontSize: 15,
+                                color: AppTheme.textSecondary,
+                                height: 1.6,
                               ),
-                              const SizedBox(height: 22),
-                              Text(
-                                'QUICK SWITCH ORBIT',
-                                style: AppTheme.mono(
-                                  size: 11,
-                                  color: AppTheme.textMuted,
-                                  letterSpacing: 1.2,
+                            ),
+                            const SizedBox(height: 20),
+                            ClipRRect(
+                              borderRadius: BorderRadius.circular(999),
+                              child: LinearProgressIndicator(
+                                value: _activeSkill.proficiency,
+                                minHeight: 8,
+                                backgroundColor: Colors.white.withValues(
+                                  alpha: 0.08,
+                                ),
+                                valueColor: AlwaysStoppedAnimation<Color>(
+                                  _activeSkill.color,
                                 ),
                               ),
-                              const SizedBox(height: 10),
-                              ResponsiveChipList(
-                                spacing: 8,
-                                runSpacing: 8,
-                                children: skills.map((s) {
-                                  final isSel = s.name == _activeSkill.name;
-                                  return GestureDetector(
-                                    onTap: () => _onUserSelectSkill(s),
-                                    child: MouseRegion(
-                                      cursor: SystemMouseCursors.click,
-                                      child: AnimatedContainer(
-                                        duration:
-                                            const Duration(milliseconds: 160),
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 11,
-                                          vertical: 6,
-                                        ),
-                                        decoration: BoxDecoration(
+                            ),
+                            const SizedBox(height: 22),
+                            Text(
+                              'QUICK SWITCH ORBIT',
+                              style: AppTheme.mono(
+                                size: 11,
+                                color: AppTheme.textMuted,
+                                letterSpacing: 1.2,
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                            ResponsiveChipList(
+                              spacing: 8,
+                              runSpacing: 8,
+                              children: skills.map((s) {
+                                final isSel = s.name == _activeSkill.name;
+                                return GestureDetector(
+                                  onTap: () => _onUserSelectSkill(s),
+                                  child: MouseRegion(
+                                    cursor: SystemMouseCursors.click,
+                                    child: AnimatedContainer(
+                                      duration: const Duration(
+                                        milliseconds: 160,
+                                      ),
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 11,
+                                        vertical: 6,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: isSel
+                                            ? s.color.withValues(alpha: 0.2)
+                                            : Colors.white.withValues(
+                                                alpha: 0.04,
+                                              ),
+                                        borderRadius: BorderRadius.circular(10),
+                                        border: Border.all(
                                           color: isSel
-                                              ? s.color.withValues(alpha: 0.2)
-                                              : Colors.white
-                                                  .withValues(alpha: 0.04),
-                                          borderRadius:
-                                              BorderRadius.circular(10),
-                                          border: Border.all(
-                                            color: isSel
-                                                ? s.color
-                                                : AppTheme.cardBorder,
-                                          ),
+                                              ? s.color
+                                              : AppTheme.cardBorder,
                                         ),
-                                        child: Text(
-                                          s.shortLabel,
-                                          style: AppTheme.mono(
-                                            size: 12,
-                                            color: isSel
-                                                ? s.color
-                                                : AppTheme.textSecondary,
-                                            weight: isSel
-                                                ? FontWeight.w700
-                                                : FontWeight.w500,
-                                          ),
+                                      ),
+                                      child: Text(
+                                        s.shortLabel,
+                                        style: AppTheme.mono(
+                                          size: 12,
+                                          color: isSel
+                                              ? s.color
+                                              : AppTheme.textSecondary,
+                                          weight: isSel
+                                              ? FontWeight.w700
+                                              : FontWeight.w500,
                                         ),
                                       ),
                                     ),
-                                  );
-                                }).toList(),
-                              ),
-                            ],
-                          ),
+                                  ),
+                                );
+                              }).toList(),
+                            ),
+                          ],
+                        ),
+                      ),
                     ),
-                  ),
-                ],
+                  ],
                 ),
               ),
             ],
@@ -508,12 +517,14 @@ class _GalaxySphereView extends StatelessWidget {
       final px = center.dx + x1 * radius;
       final py = center.dy + y2 * radius;
 
-      projected.add(_ProjectedSkill(
-        skill: skills[i],
-        pos: Offset(px, py),
-        z: z2,
-        scale: depthScale,
-      ));
+      projected.add(
+        _ProjectedSkill(
+          skill: skills[i],
+          pos: Offset(px, py),
+          z: z2,
+          scale: depthScale,
+        ),
+      );
     }
 
     projected.sort((a, b) => a.z.compareTo(b.z));
@@ -559,8 +570,9 @@ class _GalaxySphereView extends StatelessWidget {
                         boxShadow: [
                           BoxShadow(
                             color: p.skill.color.withValues(
-                              alpha:
-                                  p.skill.name == activeSkill.name ? 0.5 : 0.15,
+                              alpha: p.skill.name == activeSkill.name
+                                  ? 0.5
+                                  : 0.15,
                             ),
                             blurRadius: 16,
                           ),
@@ -657,7 +669,10 @@ class _GalaxyLinesPainter extends CustomPainter {
     canvas.rotate(-0.35);
     canvas.drawOval(
       Rect.fromCenter(
-          center: Offset.zero, width: radius * 2.25, height: radius * 0.65),
+        center: Offset.zero,
+        width: radius * 2.25,
+        height: radius * 0.65,
+      ),
       ringPaint..color = AppTheme.magenta.withValues(alpha: 0.12),
     );
     canvas.restore();

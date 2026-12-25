@@ -1,5 +1,7 @@
 import 'dart:math' as math;
-import 'package:flutter/material.dart';
+
+import 'package:material_ui/material_ui.dart';
+
 import '../theme/app_theme.dart';
 
 class _Star3D {
@@ -110,14 +112,16 @@ class _SpaceBackgroundState extends State<SpaceBackground>
 
     // Spawn occasional shooting meteors
     if (_tickCount % 160 == 0 && _meteors.length < 2) {
-      _meteors.add(_Meteor(
-        x: _rng.nextDouble() * 0.8 + 0.1,
-        y: _rng.nextDouble() * 0.35,
-        vx: 0.011 + _rng.nextDouble() * 0.006,
-        vy: 0.006 + _rng.nextDouble() * 0.004,
-        life: 1.0,
-        color: _rng.nextBool() ? AppTheme.cyan : AppTheme.magenta,
-      ));
+      _meteors.add(
+        _Meteor(
+          x: _rng.nextDouble() * 0.8 + 0.1,
+          y: _rng.nextDouble() * 0.35,
+          vx: 0.011 + _rng.nextDouble() * 0.006,
+          vy: 0.006 + _rng.nextDouble() * 0.004,
+          life: 1.0,
+          color: _rng.nextBool() ? AppTheme.cyan : AppTheme.magenta,
+        ),
+      );
     }
     for (int i = _meteors.length - 1; i >= 0; i--) {
       final m = _meteors[i];
@@ -181,10 +185,7 @@ class _SpacePainter extends CustomPainter {
       ..shader = const RadialGradient(
         center: Alignment(0.0, -0.25),
         radius: 1.25,
-        colors: [
-          Color(0xFF060B1A),
-          AppTheme.voidBg,
-        ],
+        colors: [Color(0xFF060B1A), AppTheme.voidBg],
       ).createShader(Offset.zero & size);
     canvas.drawRect(Offset.zero & size, bgPaint);
 
@@ -205,15 +206,19 @@ class _SpacePainter extends CustomPainter {
     final scrollShift = (scrollOffset * 0.07) % 700;
     _drawNebula(
       canvas,
-      Offset(size.width * 0.16 - pointer.dx * 28,
-          size.height * 0.22 - scrollShift * 0.18),
+      Offset(
+        size.width * 0.16 - pointer.dx * 28,
+        size.height * 0.22 - scrollShift * 0.18,
+      ),
       size.width * 0.34,
       AppTheme.indigo.withValues(alpha: 0.06),
     );
     _drawNebula(
       canvas,
-      Offset(size.width * 0.84 + pointer.dx * 32,
-          size.height * 0.62 - scrollShift * 0.14),
+      Offset(
+        size.width * 0.84 + pointer.dx * 32,
+        size.height * 0.62 - scrollShift * 0.14,
+      ),
       size.width * 0.36,
       AppTheme.cyan.withValues(alpha: 0.055),
     );
@@ -308,10 +313,7 @@ class _SpacePainter extends CustomPainter {
     // Outer atmosphere halo
     final halo = Paint()
       ..shader = RadialGradient(
-        colors: [
-          AppTheme.indigo.withValues(alpha: 0.14),
-          Colors.transparent,
-        ],
+        colors: [AppTheme.indigo.withValues(alpha: 0.14), Colors.transparent],
       ).createShader(Rect.fromCircle(center: center, radius: r * 2.1));
     canvas.drawCircle(center, r * 2.1, halo);
 
@@ -375,9 +377,8 @@ class _SpacePainter extends CustomPainter {
 
   void _drawNebula(Canvas canvas, Offset center, double radius, Color color) {
     final paint = Paint()
-      ..shader = RadialGradient(
-        colors: [color, Colors.transparent],
-      ).createShader(Rect.fromCircle(center: center, radius: radius));
+      ..shader = RadialGradient(colors: [color, Colors.transparent])
+          .createShader(Rect.fromCircle(center: center, radius: radius));
     canvas.drawCircle(center, radius, paint);
   }
 

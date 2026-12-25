@@ -1,5 +1,7 @@
 import 'dart:math' as math;
-import 'package:flutter/material.dart';
+
+import 'package:material_ui/material_ui.dart';
+
 import '../theme/app_theme.dart';
 
 /// Spring-interpolated 3D perspective tilt card with Z-lift, sweeping orbital
@@ -91,7 +93,8 @@ class _Tilt3DCardState extends State<Tilt3DCard>
   @override
   Widget build(BuildContext context) {
     final activeFactor = math.max(_hoverFactor, _pressFactor * 0.85);
-    final rotX = -_currentNormalized.dy * widget.maxTilt * activeFactor +
+    final rotX =
+        -_currentNormalized.dy * widget.maxTilt * activeFactor +
         _pressFactor * 0.04;
     final rotY = _currentNormalized.dx * widget.maxTilt * activeFactor;
     final scale = 1.0 + 0.026 * _hoverFactor - 0.025 * _pressFactor;
@@ -144,8 +147,9 @@ class _Tilt3DCardState extends State<Tilt3DCard>
               borderRadius: BorderRadius.circular(widget.borderRadius),
               boxShadow: [
                 BoxShadow(
-                  color: widget.glowColor
-                      .withValues(alpha: 0.08 + 0.24 * _hoverFactor),
+                  color: widget.glowColor.withValues(
+                    alpha: 0.08 + 0.24 * _hoverFactor,
+                  ),
                   blurRadius: 18 + 22 * _hoverFactor,
                   spreadRadius: -4,
                   offset: Offset(
@@ -173,8 +177,9 @@ class _Tilt3DCardState extends State<Tilt3DCard>
                 borderRadius: BorderRadius.circular(widget.borderRadius),
                 child: Container(
                   decoration: BoxDecoration(
-                    color: AppTheme.cardSurface
-                        .withValues(alpha: 0.80 + 0.12 * _hoverFactor),
+                    color: AppTheme.cardSurface.withValues(
+                      alpha: 0.80 + 0.12 * _hoverFactor,
+                    ),
                     borderRadius: BorderRadius.circular(widget.borderRadius),
                     border: Border.all(
                       color: Color.lerp(
@@ -199,8 +204,9 @@ class _Tilt3DCardState extends State<Tilt3DCard>
                                   ),
                                   radius: 1.15,
                                   colors: [
-                                    widget.glowColor
-                                        .withValues(alpha: 0.18 * _hoverFactor),
+                                    widget.glowColor.withValues(
+                                      alpha: 0.18 * _hoverFactor,
+                                    ),
                                     Colors.transparent,
                                   ],
                                 ),

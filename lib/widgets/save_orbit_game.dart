@@ -1,6 +1,8 @@
 import 'dart:math' as math;
-import 'package:flutter/material.dart';
+
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+
 import '../theme/app_theme.dart';
 
 class _Bullet {
@@ -131,43 +133,49 @@ class _SaveOrbitGameState extends State<SaveOrbitGame>
 
     if (lap == 1) {
       for (int i = 0; i < 6; i++) {
-        _aliens.add(_Alien(
-          x: 0.14 + i * 0.14,
-          y: 0.15 + (i % 2) * 0.08,
-          vx: (i.isEven ? 1 : -1) * 0.0025,
-          vy: 0.0004,
-          hp: 2,
-          maxHp: 2,
-          color: AppTheme.emerald,
-          shootCooldown: 80 + i * 16,
-        ));
+        _aliens.add(
+          _Alien(
+            x: 0.14 + i * 0.14,
+            y: 0.15 + (i % 2) * 0.08,
+            vx: (i.isEven ? 1 : -1) * 0.0025,
+            vy: 0.0004,
+            hp: 2,
+            maxHp: 2,
+            color: AppTheme.emerald,
+            shootCooldown: 80 + i * 16,
+          ),
+        );
       }
     } else if (lap == 2) {
       for (int i = 0; i < 8; i++) {
-        _aliens.add(_Alien(
-          x: 0.10 + (i % 4) * 0.24,
-          y: 0.13 + (i ~/ 4) * 0.11,
-          vx: (i.isEven ? 1 : -1) * 0.0042,
-          vy: 0.0006,
-          hp: 3,
-          maxHp: 3,
-          color: AppTheme.amber,
-          shootCooldown: 55 + i * 12,
-        ));
+        _aliens.add(
+          _Alien(
+            x: 0.10 + (i % 4) * 0.24,
+            y: 0.13 + (i ~/ 4) * 0.11,
+            vx: (i.isEven ? 1 : -1) * 0.0042,
+            vy: 0.0006,
+            hp: 3,
+            maxHp: 3,
+            color: AppTheme.amber,
+            shootCooldown: 55 + i * 12,
+          ),
+        );
       }
     } else {
       // Boss Level: Alien Overlord
-      _aliens.add(_Alien(
-        x: 0.5,
-        y: 0.21,
-        vx: 0.0040,
-        vy: 0.0,
-        hp: 32,
-        maxHp: 32,
-        isBoss: true,
-        color: AppTheme.magenta,
-        shootCooldown: 38,
-      ));
+      _aliens.add(
+        _Alien(
+          x: 0.5,
+          y: 0.21,
+          vx: 0.0040,
+          vy: 0.0,
+          hp: 32,
+          maxHp: 32,
+          isBoss: true,
+          color: AppTheme.magenta,
+          shootCooldown: 38,
+        ),
+      );
     }
   }
 
@@ -175,15 +183,17 @@ class _SaveOrbitGameState extends State<SaveOrbitGame>
     if (_victory || _pausedForExit) return;
     // Easy wide spread burst from astronaut's plasma gun
     for (final vx in [-0.004, 0.0, 0.004]) {
-      _bullets.add(_Bullet(
-        x: _playerX + 0.02,
-        y: _playerY - 0.05,
-        vx: vx,
-        vy: -0.026,
-        isEnemy: false,
-        color: AppTheme.cyan,
-        radius: 5.5,
-      ));
+      _bullets.add(
+        _Bullet(
+          x: _playerX + 0.02,
+          y: _playerY - 0.05,
+          vx: vx,
+          vy: -0.026,
+          isEnemy: false,
+          color: AppTheme.cyan,
+          radius: 5.5,
+        ),
+      );
     }
   }
 
@@ -214,28 +224,32 @@ class _SaveOrbitGameState extends State<SaveOrbitGame>
 
     // Easy rapid auto-fire from Astronaut's gun every 9 ticks
     if (_tickCount % 9 == 0) {
-      _bullets.add(_Bullet(
-        x: _playerX + 0.02,
-        y: _playerY - 0.05,
-        vy: -0.025,
-        isEnemy: false,
-        color: AppTheme.cyan,
-        radius: 5.2,
-      ));
+      _bullets.add(
+        _Bullet(
+          x: _playerX + 0.02,
+          y: _playerY - 0.05,
+          vy: -0.025,
+          isEnemy: false,
+          color: AppTheme.cyan,
+          radius: 5.2,
+        ),
+      );
 
       // Commander Deepak (bigger & stronger Astronaut) fires heavy twin plasma cannons!
       if (_deepakActive) {
         final deepakX = (_playerX - 0.14).clamp(0.06, 0.86);
         for (final dx in [-0.02, 0.02]) {
-          _bullets.add(_Bullet(
-            x: deepakX + dx,
-            y: _playerY - 0.05,
-            vx: dx * 0.12,
-            vy: -0.027,
-            isEnemy: false,
-            color: AppTheme.amber,
-            radius: 6.2,
-          ));
+          _bullets.add(
+            _Bullet(
+              x: deepakX + dx,
+              y: _playerY - 0.05,
+              vx: dx * 0.12,
+              vy: -0.027,
+              isEnemy: false,
+              color: AppTheme.amber,
+              radius: 6.2,
+            ),
+          );
         }
       }
     }
@@ -266,26 +280,30 @@ class _SaveOrbitGameState extends State<SaveOrbitGame>
         if (a.isBoss) {
           a.shootCooldown = 38;
           for (final vx in [-0.0045, 0.0, 0.0045]) {
-            _bullets.add(_Bullet(
-              x: a.x,
-              y: a.y + 0.05,
-              vx: vx,
-              vy: 0.010,
-              isEnemy: true,
-              color: const Color(0xFFFF4D6D),
-              radius: 5.0,
-            ));
+            _bullets.add(
+              _Bullet(
+                x: a.x,
+                y: a.y + 0.05,
+                vx: vx,
+                vy: 0.010,
+                isEnemy: true,
+                color: const Color(0xFFFF4D6D),
+                radius: 5.0,
+              ),
+            );
           }
         } else {
           a.shootCooldown = _lap == 1 ? 110 : 70;
-          _bullets.add(_Bullet(
-            x: a.x,
-            y: a.y + 0.03,
-            vy: _lap == 1 ? 0.008 : 0.0105,
-            isEnemy: true,
-            color: const Color(0xFFFF4D6D),
-            radius: 4.5,
-          ));
+          _bullets.add(
+            _Bullet(
+              x: a.x,
+              y: a.y + 0.03,
+              vy: _lap == 1 ? 0.008 : 0.0105,
+              isEnemy: true,
+              color: const Color(0xFFFF4D6D),
+              radius: 4.5,
+            ),
+          );
         }
       }
     }
@@ -318,8 +336,7 @@ class _SaveOrbitGameState extends State<SaveOrbitGame>
       for (int bi = _bullets.length - 1; bi >= 0; bi--) {
         final b = _bullets[bi];
         if (!b.isEnemy) continue;
-        if ((b.x - _playerX).abs() < 0.042 &&
-            (b.y - _playerY).abs() < 0.042) {
+        if ((b.x - _playerX).abs() < 0.042 && (b.y - _playerY).abs() < 0.042) {
           _bullets.removeAt(bi);
           _damagePlayer();
           break;
@@ -380,14 +397,16 @@ class _SaveOrbitGameState extends State<SaveOrbitGame>
     for (int i = 0; i < count; i++) {
       final angle = _rng.nextDouble() * 2 * math.pi;
       final speed = 0.004 + _rng.nextDouble() * 0.012;
-      _sparks.add(_HitSpark(
-        x: x,
-        y: y,
-        vx: math.cos(angle) * speed,
-        vy: math.sin(angle) * speed,
-        life: 1.0,
-        color: color,
-      ));
+      _sparks.add(
+        _HitSpark(
+          x: x,
+          y: y,
+          vx: math.cos(angle) * speed,
+          vy: math.sin(angle) * speed,
+          life: 1.0,
+          color: color,
+        ),
+      );
     }
   }
 
@@ -661,8 +680,9 @@ class _SaveOrbitGameState extends State<SaveOrbitGame>
                               child: LinearProgressIndicator(
                                 value: (boss.hp / boss.maxHp).clamp(0.0, 1.0),
                                 minHeight: 7,
-                                backgroundColor:
-                                    Colors.white.withValues(alpha: 0.1),
+                                backgroundColor: Colors.white.withValues(
+                                  alpha: 0.1,
+                                ),
                                 valueColor: const AlwaysStoppedAnimation<Color>(
                                   AppTheme.magenta,
                                 ),
@@ -692,15 +712,23 @@ class _SaveOrbitGameState extends State<SaveOrbitGame>
                           _ArcadeBtn(
                             icon: Icons.arrow_back_rounded,
                             color: AppTheme.cyan,
-                            onTap: () => setState(() =>
-                                _playerX = (_playerX - 0.08).clamp(0.08, 0.92)),
+                            onTap: () => setState(
+                              () => _playerX = (_playerX - 0.08).clamp(
+                                0.08,
+                                0.92,
+                              ),
+                            ),
                           ),
                           const SizedBox(width: 10),
                           _ArcadeBtn(
                             icon: Icons.arrow_forward_rounded,
                             color: AppTheme.cyan,
-                            onTap: () => setState(() =>
-                                _playerX = (_playerX + 0.08).clamp(0.08, 0.92)),
+                            onTap: () => setState(
+                              () => _playerX = (_playerX + 0.08).clamp(
+                                0.08,
+                                0.92,
+                              ),
+                            ),
                           ),
                         ],
                       ),
@@ -896,10 +924,7 @@ class _SaveOrbitGameState extends State<SaveOrbitGame>
                       Text(
                         'Score: $_score  •  Ready to reopen Deepak\'s Orbit',
                         textAlign: TextAlign.center,
-                        style: AppTheme.mono(
-                          size: 12.5,
-                          color: AppTheme.cyan,
-                        ),
+                        style: AppTheme.mono(size: 12.5, color: AppTheme.cyan),
                       ),
                       const SizedBox(height: 20),
                       ElevatedButton.icon(
@@ -1031,11 +1056,7 @@ class _GameArenaPainter extends CustomPainter {
     // Bullets
     for (final b in bullets) {
       final pos = Offset(b.x * size.width, b.y * size.height);
-      canvas.drawCircle(
-        pos,
-        b.radius,
-        Paint()..color = b.color,
-      );
+      canvas.drawCircle(pos, b.radius, Paint()..color = b.color);
       canvas.drawCircle(
         pos,
         b.radius * 2.2,
@@ -1212,11 +1233,7 @@ class _GameArenaPainter extends CustomPainter {
       ),
       Paint()..color = const Color(0xFF334155),
     );
-    canvas.drawCircle(
-      const Offset(12, -20),
-      3.5,
-      Paint()..color = gunColor,
-    );
+    canvas.drawCircle(const Offset(12, -20), 3.5, Paint()..color = gunColor);
 
     canvas.restore();
   }

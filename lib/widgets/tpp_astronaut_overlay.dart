@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:vector_math/vector_math_64.dart' as vm;
 
 import '../theme/app_theme.dart';
@@ -65,7 +65,8 @@ class _TppAstronautOverlayState extends State<TppAstronautOverlay>
       (isMobile ? 42.0 : 86.0),
       size.height - (isMobile ? 150.0 : 160.0),
     );
-    final target = widget.pullTarget ?? Offset(size.width * 0.7, size.height * 0.4);
+    final target =
+        widget.pullTarget ?? Offset(size.width * 0.7, size.height * 0.4);
     final pullDelta = (target - astroBaseCenter) * pullEase;
 
     return Positioned.fill(
@@ -99,101 +100,105 @@ class _TppAstronautOverlayState extends State<TppAstronautOverlay>
                   child: Transform.rotate(
                     angle: pullEase * 4.5,
                     child: AnimatedSlide(
-                  offset: widget.visible
-                      ? Offset.zero
-                      : const Offset(-1.25, 0.15),
-                  duration: const Duration(milliseconds: 560),
-                  curve: widget.visible
-                      ? Curves.easeOutBack
-                      : Curves.easeInCubic,
-                  child: AnimatedScale(
-                    scale: widget.visible ? 1.0 : 0.72,
-                    duration: const Duration(milliseconds: 520),
-                    curve: Curves.easeOutCubic,
-                    child: AnimatedBuilder(
-                      animation: _idleController,
-                      builder: (context, _) {
-                        final t = _idleController.value * 2 * math.pi;
-                        final scrollPhase = widget.scrollOffset * 0.014;
+                      offset: widget.visible
+                          ? Offset.zero
+                          : const Offset(-1.25, 0.15),
+                      duration: const Duration(milliseconds: 560),
+                      curve: widget.visible
+                          ? Curves.easeOutBack
+                          : Curves.easeInCubic,
+                      child: AnimatedScale(
+                        scale: widget.visible ? 1.0 : 0.72,
+                        duration: const Duration(milliseconds: 520),
+                        curve: Curves.easeOutCubic,
+                        child: AnimatedBuilder(
+                          animation: _idleController,
+                          builder: (context, _) {
+                            final t = _idleController.value * 2 * math.pi;
+                            final scrollPhase = widget.scrollOffset * 0.014;
 
-                        return Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            SizedBox(
-                              width: isMobile ? 96 : 172,
-                              height: isMobile ? 128 : 232,
-                              child: Astronaut3DView(
-                                armSwing: math.sin(t + scrollPhase) * 0.22,
-                                legSwing: math.sin(t + scrollPhase) * 0.28,
-                                headYaw: widget.pointerNormalized.dx * 0.35,
-                                rotX: 0.08 - widget.pointerNormalized.dy * 0.06,
-                                rotY:
-                                    math.pi -
-                                    0.56 -
-                                    widget.pointerNormalized.dx * 0.16,
-                                rotZ: math.sin(t) * 0.025,
-                                offset: vm.Vector3(
-                                  0,
-                                  math.sin(t * 2) * 0.05,
-                                  0,
-                                ),
-                                scale: 1.05,
-                                showFlame: true,
-                              ),
-                            ),
-                            Padding(
-                              padding: EdgeInsets.only(
-                                left: isMobile ? 14 : 24,
-                                bottom: 12,
-                              ),
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 10,
-                                  vertical: 5,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: AppTheme.cardSurface.withValues(
-                                    alpha: 0.88,
-                                  ),
-                                  borderRadius: BorderRadius.circular(10),
-                                  border: Border.all(
-                                    color: AppTheme.cyan.withValues(alpha: 0.5),
+                            return Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                SizedBox(
+                                  width: isMobile ? 96 : 172,
+                                  height: isMobile ? 128 : 232,
+                                  child: Astronaut3DView(
+                                    armSwing: math.sin(t + scrollPhase) * 0.22,
+                                    legSwing: math.sin(t + scrollPhase) * 0.28,
+                                    headYaw: widget.pointerNormalized.dx * 0.35,
+                                    rotX:
+                                        0.08 -
+                                        widget.pointerNormalized.dy * 0.06,
+                                    rotY:
+                                        math.pi -
+                                        0.56 -
+                                        widget.pointerNormalized.dx * 0.16,
+                                    rotZ: math.sin(t) * 0.025,
+                                    offset: vm.Vector3(
+                                      0,
+                                      math.sin(t * 2) * 0.05,
+                                      0,
+                                    ),
+                                    scale: 1.05,
+                                    showFlame: true,
                                   ),
                                 ),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Container(
-                                      width: 6,
-                                      height: 6,
-                                      decoration: const BoxDecoration(
-                                        color: AppTheme.emerald,
-                                        shape: BoxShape.circle,
+                                Padding(
+                                  padding: EdgeInsets.only(
+                                    left: isMobile ? 14 : 24,
+                                    bottom: 12,
+                                  ),
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 10,
+                                      vertical: 5,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: AppTheme.cardSurface.withValues(
+                                        alpha: 0.88,
+                                      ),
+                                      borderRadius: BorderRadius.circular(10),
+                                      border: Border.all(
+                                        color: AppTheme.cyan.withValues(
+                                          alpha: 0.5,
+                                        ),
                                       ),
                                     ),
-                                    const SizedBox(width: 6),
-                                    Text(
-                                      'TPP WATCHING // $sectorLabel',
-                                      style: AppTheme.mono(
-                                        size: isMobile ? 9 : 10.5,
-                                        color: AppTheme.cyan,
-                                        weight: FontWeight.w700,
-                                      ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Container(
+                                          width: 6,
+                                          height: 6,
+                                          decoration: const BoxDecoration(
+                                            color: AppTheme.emerald,
+                                            shape: BoxShape.circle,
+                                          ),
+                                        ),
+                                        const SizedBox(width: 6),
+                                        Text(
+                                          'TPP WATCHING // $sectorLabel',
+                                          style: AppTheme.mono(
+                                            size: isMobile ? 9 : 10.5,
+                                            color: AppTheme.cyan,
+                                            weight: FontWeight.w700,
+                                          ),
+                                        ),
+                                      ],
                                     ),
-                                  ],
+                                  ),
                                 ),
-                              ),
-                            ),
-                          ],
-                        );
-                      },
+                              ],
+                            );
+                          },
+                        ),
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
-            ),
             ],
           ),
         ),

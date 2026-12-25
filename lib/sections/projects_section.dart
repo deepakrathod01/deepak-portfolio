@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+
 import '../data/portfolio_data.dart';
 import '../theme/app_theme.dart';
 import '../utils/url_helper.dart';
@@ -20,11 +21,7 @@ class _ProjectsSectionState extends State<ProjectsSection>
   String _selectedCategory = 'All';
   int _selectedBayIndex = 0;
 
-  static const List<String> _categories = [
-    'All',
-    'Flutter',
-    'Web + Python',
-  ];
+  static const List<String> _categories = ['All', 'Flutter', 'Web + Python'];
 
   @override
   void initState() {
@@ -53,8 +50,10 @@ class _ProjectsSectionState extends State<ProjectsSection>
     final isMobile = AppTheme.isMobile(context);
     final width = AppTheme.contentWidth(context);
     final projects = _filtered;
-    final activeIndex =
-        _selectedBayIndex.clamp(0, (projects.length - 1).clamp(0, 99));
+    final activeIndex = _selectedBayIndex.clamp(
+      0,
+      (projects.length - 1).clamp(0, 99),
+    );
     final activeProject = projects[activeIndex];
 
     return Padding(
@@ -68,8 +67,7 @@ class _ProjectsSectionState extends State<ProjectsSection>
               const SectionHeader(
                 tag: '04 // Orbital Hangar',
                 title: 'Launched Missions & Spacecraft',
-                subtitle:
-                    'Select a docked mission bay to inspect live app telemetry, architecture, and launch directly.',
+                subtitle: 'Select a docked mission bay to inspect live app telemetry, architecture, and launch directly.',
                 accentColor: AppTheme.magenta,
               ),
               const SizedBox(height: 20),
@@ -111,8 +109,9 @@ class _ProjectsSectionState extends State<ProjectsSection>
                             color: selected
                                 ? AppTheme.magenta
                                 : AppTheme.textSecondary,
-                            weight:
-                                selected ? FontWeight.w700 : FontWeight.w500,
+                            weight: selected
+                                ? FontWeight.w700
+                                : FontWeight.w500,
                           ),
                         ),
                       ),
@@ -145,15 +144,17 @@ class _ProjectsSectionState extends State<ProjectsSection>
                               : AppTheme.cardSurface.withValues(alpha: 0.72),
                           borderRadius: BorderRadius.circular(14),
                           border: Border.all(
-                            color:
-                                selected ? p.accentColor : AppTheme.cardBorder,
+                            color: selected
+                                ? p.accentColor
+                                : AppTheme.cardBorder,
                             width: selected ? 1.6 : 1.0,
                           ),
                           boxShadow: selected
                               ? [
                                   BoxShadow(
-                                    color:
-                                        p.accentColor.withValues(alpha: 0.25),
+                                    color: p.accentColor.withValues(
+                                      alpha: 0.25,
+                                    ),
                                     blurRadius: 18,
                                   ),
                                 ]
@@ -236,8 +237,9 @@ class _ProjectsSectionState extends State<ProjectsSection>
                                     vertical: 4,
                                   ),
                                   decoration: BoxDecoration(
-                                    color: activeProject.accentColor
-                                        .withValues(alpha: 0.16),
+                                    color: activeProject.accentColor.withValues(
+                                      alpha: 0.16,
+                                    ),
                                     borderRadius: BorderRadius.circular(999),
                                     border: Border.all(
                                       color: activeProject.accentColor
@@ -300,8 +302,9 @@ class _ProjectsSectionState extends State<ProjectsSection>
                                   decoration: BoxDecoration(
                                     color: Colors.white.withValues(alpha: 0.04),
                                     borderRadius: BorderRadius.circular(8),
-                                    border:
-                                        Border.all(color: AppTheme.cardBorder),
+                                    border: Border.all(
+                                      color: AppTheme.cardBorder,
+                                    ),
                                   ),
                                   child: Text(
                                     tech,
@@ -627,9 +630,7 @@ class _HologramDevicePreview extends StatelessWidget {
             AppTheme.voidBg.withValues(alpha: 0.95),
           ],
         ),
-        border: Border.all(
-          color: project.accentColor.withValues(alpha: 0.38),
-        ),
+        border: Border.all(color: project.accentColor.withValues(alpha: 0.38)),
       ),
       child: Stack(
         alignment: Alignment.center,
