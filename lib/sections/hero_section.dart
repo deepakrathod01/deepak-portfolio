@@ -9,13 +9,15 @@ import '../widgets/tilt_3d_card.dart';
 class HeroSection extends StatefulWidget {
   final VoidCallback onExploreJourney;
   final VoidCallback onOpenContact;
-  final VoidCallback? onReplayIntro;
+  final ValueChanged<Offset>? onTriggerBlackHole;
+  final double orbitCollapse; // 0 = normal, 1 = collapsed into black hole
 
   const HeroSection({
     super.key,
     required this.onExploreJourney,
     required this.onOpenContact,
-    this.onReplayIntro,
+    this.onTriggerBlackHole,
+    this.orbitCollapse = 0.0,
   });
 
   @override
@@ -30,10 +32,12 @@ class _HeroSectionState extends State<HeroSection>
   bool _deleting = false;
   Timer? _typeTimer;
 
+  final GlobalKey _orbitCoreKey = GlobalKey();
   double _dragRotX = 0.35;
   double _dragRotY = 0.4;
-  bool _turboSpin = false;
-  int _selectedOrbitNode = 0;
+  int _turboStep = 1; // 1x, 2x, 3x, 4x (triggers Black Hole!)
+  double _spinPhase = 0.0;
+  DateTime _lastTick = DateTime.now();
 
   static const List<_HeroOrbitItem> _orbitItems = [
     _HeroOrbitItem(
@@ -86,14 +90,52 @@ class _HeroSectionState extends State<HeroSection>
     ),
   ];
 
+  int _selectedOrbitNode = 0;
+
   @override
   void initState() {
     super.initState();
     _orbitController = AnimationController(
       vsync: this,
       duration: const Duration(seconds: 22),
-    )..repeat();
+    )..addListener(_onOrbitTick);
+    _orbitController.repeat();
     _startTypewriter();
+  }
+
+  void _onOrbitTick() {
+    final now = DateTime.now();
+    final dt = (now.difference(_lastTick).inMicroseconds / 1000000.0)
+        .clamp(0.0, 0.05);
+    _lastTick = now;
+
+    // Continuous phase accumulation so changing speed never jumps or restarts!
+    final speed = switch (_turboStep) {
+      1 => 0.32,
+      2 => 0.78,
+      3 => 1.55,
+      _ => 2.60,
+    };
+    _spinPhase += dt * speed;
+  }
+
+  void _cycleTurbo() {
+    if (_turboStep < 3) {
+      setState(() => _turboStep++);
+    } else if (_turboStep == 3) {
+      setState(() => _turboStep = 4);
+      final box =
+          _orbitCoreKey.currentContext?.findRenderObject() as RenderBox?;
+      final origin = box != null
+          ? box.localToGlobal(Offset(box.size.width / 2, box.size.height / 2))
+          : const Offset(400, 300);
+      widget.onTriggerBlackHole?.call(origin);
+      Future.delayed(const Duration(milliseconds: 800), () {
+        if (mounted) setState(() => _turboStep = 1);
+      });
+    } else {
+      setState(() => _turboStep = 1);
+    }
   }
 
   void _startTypewriter() {
@@ -161,55 +203,7 @@ class _HeroSectionState extends State<HeroSection>
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Flexible(child: _LocationStatusPill()),
-                            if (widget.onReplayIntro != null) ...[
-                              const SizedBox(width: 10),
-                              MouseRegion(
-                                cursor: SystemMouseCursors.click,
-                                child: GestureDetector(
-                                  onTap: widget.onReplayIntro,
-                                  child: Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 11,
-                                      vertical: 7,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: AppTheme.magenta
-                                          .withValues(alpha: 0.14),
-                                      borderRadius: BorderRadius.circular(999),
-                                      border: Border.all(
-                                        color: AppTheme.magenta
-                                            .withValues(alpha: 0.5),
-                                      ),
-                                    ),
-                                    child: Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        const Icon(
-                                          Icons.replay_rounded,
-                                          size: 13,
-                                          color: AppTheme.magenta,
-                                        ),
-                                        const SizedBox(width: 5),
-                                        Text(
-                                          'REPLAY CRASH',
-                                          style: AppTheme.mono(
-                                            size: 10.5,
-                                            color: AppTheme.magenta,
-                                            weight: FontWeight.w700,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ],
-                        ),
+                        _LocationStatusPill(),
                         const SizedBox(height: 18),
                         // RPG Mission HUD Bar
                         Container(
@@ -345,16 +339,13 @@ class _HeroSectionState extends State<HeroSection>
                             child: MouseRegion(
                               cursor: SystemMouseCursors.grab,
                               child: SizedBox(
+                                key: _orbitCoreKey,
                                 width: isMobile ? 280 : 380,
                                 height: isMobile ? 280 : 380,
                                 child: AnimatedBuilder(
                                   animation: _orbitController,
                                   builder: (context, _) {
-                                    final mult = _turboSpin ? 3.0 : 1.0;
-                                    final t = _orbitController.value *
-                                        2 *
-                                        math.pi *
-                                        mult;
+                                    final t = _spinPhase;
                                     final boxSize = isMobile ? 280.0 : 380.0;
                                     final center =
                                         Offset(boxSize / 2, boxSize / 2);
@@ -362,31 +353,44 @@ class _HeroSectionState extends State<HeroSection>
                                     final rx = _dragRotX + math.sin(t) * 0.3;
                                     final ry = _dragRotY + t;
                                     final rz = t * 0.4;
+                                    final collapse =
+                                        widget.orbitCollapse.clamp(0.0, 1.0);
+                                    final orbitScale =
+                                        (1.0 - collapse).clamp(0.0, 1.0);
 
-                                    return Stack(
-                                      clipBehavior: Clip.none,
-                                      children: [
-                                        CustomPaint(
-                                          size: Size(boxSize, boxSize),
-                                          painter: _Hero3DGyroPainter(
-                                            rotX: rx,
-                                            rotY: ry,
-                                            rotZ: rz,
+                                    return Opacity(
+                                      opacity: orbitScale,
+                                      child: Transform.scale(
+                                        scale: orbitScale,
+                                        child: Transform.rotate(
+                                          angle: collapse * 4.0,
+                                          child: Stack(
+                                            clipBehavior: Clip.none,
+                                            children: [
+                                              CustomPaint(
+                                                size: Size(boxSize, boxSize),
+                                                painter: _Hero3DGyroPainter(
+                                                  rotX: rx,
+                                                  rotY: ry,
+                                                  rotZ: rz,
+                                                ),
+                                              ),
+                                              for (int i = 0;
+                                                  i < _orbitItems.length;
+                                                  i++)
+                                                _buildOrbitNode(
+                                                  i,
+                                                  _orbitItems[i],
+                                                  center,
+                                                  radius,
+                                                  rx,
+                                                  ry,
+                                                  t,
+                                                ),
+                                            ],
                                           ),
                                         ),
-                                        for (int i = 0;
-                                            i < _orbitItems.length;
-                                            i++)
-                                          _buildOrbitNode(
-                                            i,
-                                            _orbitItems[i],
-                                            center,
-                                            radius,
-                                            rx,
-                                            ry,
-                                            t,
-                                          ),
-                                      ],
+                                      ),
                                     );
                                   },
                                 ),
@@ -463,32 +467,33 @@ class _HeroSectionState extends State<HeroSection>
                               MouseRegion(
                                 cursor: SystemMouseCursors.click,
                                 child: GestureDetector(
-                                  onTap: () => setState(
-                                      () => _turboSpin = !_turboSpin),
+                                  onTap: _cycleTurbo,
                                   child: Container(
                                     padding: const EdgeInsets.symmetric(
                                       horizontal: 10,
                                       vertical: 4,
                                     ),
                                     decoration: BoxDecoration(
-                                      color: _turboSpin
+                                      color: _turboStep >= 3
                                           ? AppTheme.magenta
-                                              .withValues(alpha: 0.2)
+                                              .withValues(alpha: 0.22)
                                           : AppTheme.cyan
                                               .withValues(alpha: 0.12),
                                       borderRadius: BorderRadius.circular(999),
                                       border: Border.all(
-                                        color: _turboSpin
+                                        color: _turboStep >= 3
                                             ? AppTheme.magenta
                                             : AppTheme.cyan
                                                 .withValues(alpha: 0.5),
                                       ),
                                     ),
                                     child: Text(
-                                      _turboSpin ? 'TURBO: ON' : 'TURBO: OFF',
+                                      _turboStep == 4
+                                          ? '4x SINGULARITY!'
+                                          : 'TURBO ${_turboStep}x',
                                       style: AppTheme.mono(
                                         size: 10,
-                                        color: _turboSpin
+                                        color: _turboStep >= 3
                                             ? AppTheme.magenta
                                             : AppTheme.cyan,
                                         weight: FontWeight.w700,

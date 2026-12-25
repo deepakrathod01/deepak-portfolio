@@ -1,8 +1,11 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
 import '../data/portfolio_data.dart';
 import '../theme/app_theme.dart';
 import '../utils/url_helper.dart';
+import '../utils/web_file_picker.dart';
+import '../widgets/responsive_chip_list.dart';
 import '../widgets/section_header.dart';
 import '../widgets/tilt_3d_card.dart';
 
@@ -18,9 +21,39 @@ class _ContactSectionState extends State<ContactSection>
     with SingleTickerProviderStateMixin {
   late final AnimationController _pulseController;
   final TextEditingController _cmdController = TextEditingController();
+  final TextEditingController _senderEmailController = TextEditingController();
   final TextEditingController _subjectController = TextEditingController();
   final TextEditingController _messageController = TextEditingController();
   final ScrollController _termScroll = ScrollController();
+
+  final List<PickedAttachment> _attachments = [];
+  bool _isSending = false;
+  String? _statusMessage;
+  bool _statusIsError = false;
+  int _templateIndex = 0;
+
+  static const List<Map<String, String>> _autoTemplates = [
+    {
+      'subject': 'Flutter App Development Inquiry',
+      'body':
+          'Hi Deepak,\n\nI checked out your 3D Flutter portfolio and I\'d love to discuss building a high-FPS mobile/web app together. Let me know your availability for a quick call!\n\nBest regards,',
+    },
+    {
+      'subject': 'Full-Time / Contract Flutter & AI Opportunity',
+      'body':
+          'Hi Deepak,\n\nYour experience with Flutter, React Native, Next.js, and Python AI at Informatia AI & Stew Digital really stood out. We have an exciting role that fits your stack—are you open to chatting this week?\n\nThanks,',
+    },
+    {
+      'subject': 'AI + Cross-Platform Product Collaboration',
+      'body':
+          'Hey Deepak,\n\nLoved your work on IOne and DermX! We\'re exploring an AI-powered product and would love your help architecting the Flutter frontend and Python integration.\n\nCheers,',
+    },
+    {
+      'subject': 'Quick Hello & Networking',
+      'body':
+          'Hi Deepak,\n\nJust wanted to connect—awesome 3D space portfolio! Would be great to stay in touch for future Flutter and web collaborations.\n\nBest,',
+    },
+  ];
 
   final List<_TerminalLine> _lines = [
     const _TerminalLine(
@@ -61,6 +94,7 @@ class _ContactSectionState extends State<ContactSection>
   void dispose() {
     _pulseController.dispose();
     _cmdController.dispose();
+    _senderEmailController.dispose();
     _subjectController.dispose();
     _messageController.dispose();
     _termScroll.dispose();
@@ -164,20 +198,110 @@ class _ContactSectionState extends State<ContactSection>
     });
   }
 
-  void _transmitEmail(BuildContext context) {
+  void _autoGenerateMail() {
+    final tpl = _autoTemplates[_templateIndex % _autoTemplates.length];
+    _templateIndex++;
+    setState(() {
+      _subjectController.text = tpl['subject']!;
+      _messageController.text = tpl['body']!;
+      _statusMessage = null;
+    });
+  }
+
+  Future<void> _pickFiles() async {
+    final picked = await pickWebAttachments();
+    if (picked.isEmpty || !mounted) return;
+    setState(() {
+      _attachments.addAll(picked);
+      _statusMessage = null;
+    });
+  }
+
+  static final RegExp _emailRegex = RegExp(
+    r'^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$',
+  );
+
+  Future<void> _transmitDirectEmail() async {
+    final senderEmail = _senderEmailController.text.trim();
     final subject = _subjectController.text.trim().isEmpty
-        ? 'Mission Collaboration — Portfolio Inquiry'
+        ? 'Portfolio Transmission'
         : _subjectController.text.trim();
-    final body = _messageController.text.trim();
-    final uri = Uri(
-      scheme: 'mailto',
-      path: PortfolioData.email,
-      queryParameters: {
-        'subject': subject,
-        if (body.isNotEmpty) 'body': body,
-      },
-    );
-    openExternalUrl(context, uri.toString());
+    final message = _messageController.text.trim();
+
+    if (!_emailRegex.hasMatch(senderEmail)) {
+      setState(() {
+        _statusIsError = true;
+        _statusMessage =
+            'ERR // INVALID COMMS FREQUENCY — Enter a valid email (e.g. alex@domain.com).';
+      });
+      return;
+    }
+    if (message.isEmpty) {
+      setState(() {
+        _statusIsError = true;
+        _statusMessage =
+            'ERR // EMPTY PAYLOAD — Write a transmission or tap Auto-Generate.';
+      });
+      return;
+    }
+
+    setState(() {
+      _isSending = true;
+      _statusMessage = null;
+    });
+
+    try {
+      final uri = Uri.parse(
+        'https://formsubmit.co/ajax/${PortfolioData.email}',
+      );
+      final req = http.MultipartRequest('POST', uri)
+        ..headers['Accept'] = 'application/json'
+        ..fields['email'] = senderEmail
+        ..fields['_replyto'] = senderEmail
+        ..fields['_subject'] = subject
+        ..fields['message'] = message
+        ..fields['_captcha'] = 'false';
+
+      for (final att in _attachments) {
+        req.files.add(
+          http.MultipartFile.fromBytes(
+            'attachment',
+            att.bytes,
+            filename: att.name,
+          ),
+        );
+      }
+
+      final streamed = await req.send().timeout(const Duration(seconds: 20));
+      if (!mounted) return;
+
+      if (streamed.statusCode >= 200 && streamed.statusCode < 300) {
+        setState(() {
+          _isSending = false;
+          _statusIsError = false;
+          _statusMessage =
+              'UPLINK CONFIRMED // Delivered to Deepak (${_attachments.length} attachment${_attachments.length == 1 ? '' : 's'}).';
+          _messageController.clear();
+          _subjectController.clear();
+          _attachments.clear();
+        });
+      } else {
+        setState(() {
+          _isSending = false;
+          _statusIsError = true;
+          _statusMessage =
+              'ERR // RELAY CODE ${streamed.statusCode} — Retry or copy Deepak\'s frequency below.';
+        });
+      }
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _isSending = false;
+        _statusIsError = true;
+        _statusMessage =
+            'ERR // SIGNAL BLOCKED — Copy Deepak\'s email frequency below to transmit.';
+      });
+    }
   }
 
   @override
@@ -305,7 +429,7 @@ class _ContactSectionState extends State<ContactSection>
                           ),
                           Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 16),
-                            child: Wrap(
+                            child: ResponsiveChipList(
                               spacing: 7,
                               runSpacing: 7,
                               children: _quickCommands.map((cmd) {
@@ -438,21 +562,143 @@ class _ContactSectionState extends State<ContactSection>
                               ),
                             ],
                           ),
-                          const SizedBox(height: 16),
+                          const SizedBox(height: 14),
 
-                          // Quick-Compose Subject & Message
+                          // Sender Email, Subject, Message + Auto-Generate + File Attachments
+                          _CommsInput(
+                            controller: _senderEmailController,
+                            hint: 'Your Email (e.g. alex@company.com)',
+                            maxLines: 1,
+                            keyboardType: TextInputType.emailAddress,
+                          ),
+                          const SizedBox(height: 9),
                           _CommsInput(
                             controller: _subjectController,
                             hint: 'Subject (e.g. Flutter App / Role)',
                             maxLines: 1,
                           ),
-                          const SizedBox(height: 10),
+                          const SizedBox(height: 9),
                           _CommsInput(
                             controller: _messageController,
                             hint: 'Write your message for Deepak...',
                             maxLines: 3,
                           ),
-                          const SizedBox(height: 14),
+                          const SizedBox(height: 10),
+
+                          // Auto-Generate Mail + Attach Files/Photos Row
+                          ResponsiveChipList(
+                            spacing: 8,
+                            runSpacing: 8,
+                            children: [
+                              _ActionToolPill(
+                                label: 'Auto-Generate Mail',
+                                icon: Icons.auto_awesome_rounded,
+                                color: AppTheme.magenta,
+                                onTap: _autoGenerateMail,
+                              ),
+                              _ActionToolPill(
+                                label: 'Attach Files / Photos',
+                                icon: Icons.attach_file_rounded,
+                                color: AppTheme.cyan,
+                                onTap: _pickFiles,
+                              ),
+                            ],
+                          ),
+
+                          if (_attachments.isNotEmpty) ...[
+                            const SizedBox(height: 10),
+                            Wrap(
+                              spacing: 6,
+                              runSpacing: 6,
+                              children: List.generate(_attachments.length, (i) {
+                                final att = _attachments[i];
+                                final kb = (att.sizeBytes / 1024).ceil();
+                                return Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 9,
+                                    vertical: 5,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color:
+                                        AppTheme.cyan.withValues(alpha: 0.12),
+                                    borderRadius: BorderRadius.circular(8),
+                                    border: Border.all(
+                                      color:
+                                          AppTheme.cyan.withValues(alpha: 0.4),
+                                    ),
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      const Icon(
+                                        Icons.insert_drive_file_rounded,
+                                        size: 13,
+                                        color: AppTheme.cyan,
+                                      ),
+                                      const SizedBox(width: 5),
+                                      ConstrainedBox(
+                                        constraints:
+                                            const BoxConstraints(maxWidth: 140),
+                                        child: Text(
+                                          '${att.name} (${kb}KB)',
+                                          overflow: TextOverflow.ellipsis,
+                                          style: AppTheme.mono(
+                                            size: 10.5,
+                                            color: AppTheme.textPrimary,
+                                          ),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 5),
+                                      GestureDetector(
+                                        onTap: () => setState(
+                                            () => _attachments.removeAt(i)),
+                                        child: const Icon(
+                                          Icons.close_rounded,
+                                          size: 14,
+                                          color: AppTheme.textSecondary,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                );
+                              }),
+                            ),
+                          ],
+
+                          if (_statusMessage != null) ...[
+                            const SizedBox(height: 10),
+                            Container(
+                              width: double.infinity,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 9,
+                              ),
+                              decoration: BoxDecoration(
+                                color: (_statusIsError
+                                        ? AppTheme.magenta
+                                        : AppTheme.emerald)
+                                    .withValues(alpha: 0.14),
+                                borderRadius: BorderRadius.circular(10),
+                                border: Border.all(
+                                  color: (_statusIsError
+                                          ? AppTheme.magenta
+                                          : AppTheme.emerald)
+                                      .withValues(alpha: 0.55),
+                                ),
+                              ),
+                              child: Text(
+                                _statusMessage!,
+                                style: AppTheme.mono(
+                                  size: 11.5,
+                                  color: _statusIsError
+                                      ? AppTheme.magenta
+                                      : AppTheme.emerald,
+                                ),
+                              ),
+                            ),
+                          ],
+
+                          const SizedBox(height: 12),
 
                           SizedBox(
                             width: double.infinity,
@@ -466,14 +712,26 @@ class _ContactSectionState extends State<ContactSection>
                                   borderRadius: BorderRadius.circular(13),
                                 ),
                               ),
-                              onPressed: () => _transmitEmail(context),
-                              icon: const Icon(
-                                Icons.rocket_launch_rounded,
-                                size: 18,
-                              ),
-                              label: const Text(
-                                'Transmit via Email',
-                                style: TextStyle(
+                              onPressed:
+                                  _isSending ? null : _transmitDirectEmail,
+                              icon: _isSending
+                                  ? const SizedBox(
+                                      width: 17,
+                                      height: 17,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                        color: AppTheme.voidBg,
+                                      ),
+                                    )
+                                  : const Icon(
+                                      Icons.rocket_launch_rounded,
+                                      size: 18,
+                                    ),
+                              label: Text(
+                                _isSending
+                                    ? 'Transmitting...'
+                                    : 'Send Directly to Mail',
+                                style: const TextStyle(
                                   fontWeight: FontWeight.w700,
                                   fontSize: 14.5,
                                 ),
@@ -603,11 +861,13 @@ class _CommsInput extends StatelessWidget {
   final TextEditingController controller;
   final String hint;
   final int maxLines;
+  final TextInputType? keyboardType;
 
   const _CommsInput({
     required this.controller,
     required this.hint,
     required this.maxLines,
+    this.keyboardType,
   });
 
   @override
@@ -615,6 +875,7 @@ class _CommsInput extends StatelessWidget {
     return TextField(
       controller: controller,
       maxLines: maxLines,
+      keyboardType: keyboardType,
       style: const TextStyle(
         fontSize: 13.5,
         color: AppTheme.textPrimary,
@@ -638,6 +899,53 @@ class _CommsInput extends StatelessWidget {
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
           borderSide: const BorderSide(color: AppTheme.amber, width: 1.3),
+        ),
+      ),
+    );
+  }
+}
+
+class _ActionToolPill extends StatelessWidget {
+  final String label;
+  final IconData icon;
+  final Color color;
+  final VoidCallback onTap;
+
+  const _ActionToolPill({
+    required this.label,
+    required this.icon,
+    required this.color,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
+          decoration: BoxDecoration(
+            color: color.withValues(alpha: 0.14),
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: color.withValues(alpha: 0.45)),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 14, color: color),
+              const SizedBox(width: 6),
+              Text(
+                label,
+                style: AppTheme.mono(
+                  size: 11,
+                  color: color,
+                  weight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

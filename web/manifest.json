@@ -1,11 +1,11 @@
 {
-    "name": "deepak_portfolio",
-    "short_name": "deepak_portfolio",
+    "name": "Deepak Rathod — 3D Space Portfolio",
+    "short_name": "Deepak Rathod",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#02040A",
+    "theme_color": "#02040A",
+    "description": "Deepak Rathod — Flutter, React Native, Next.js & Python AI Developer. Interactive 3D Space & Orbit Portfolio.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

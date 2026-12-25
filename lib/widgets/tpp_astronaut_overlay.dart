@@ -14,6 +14,8 @@ class TppAstronautOverlay extends StatefulWidget {
   final Offset pointerNormalized;
   final int activeIndex;
   final bool visible;
+  final double pullProgress; // 0..1 when pulled into Black Hole
+  final Offset? pullTarget;
 
   const TppAstronautOverlay({
     super.key,
@@ -21,6 +23,8 @@ class TppAstronautOverlay extends StatefulWidget {
     required this.pointerNormalized,
     required this.activeIndex,
     this.visible = true,
+    this.pullProgress = 0.0,
+    this.pullTarget,
   });
 
   @override
@@ -54,29 +58,47 @@ class _TppAstronautOverlayState extends State<TppAstronautOverlay>
         .label
         .toUpperCase();
 
+    final size = MediaQuery.sizeOf(context);
+    final pull = widget.pullProgress.clamp(0.0, 1.0);
+    final pullEase = Curves.easeInCubic.transform(pull);
+    final astroBaseCenter = Offset(
+      (isMobile ? 42.0 : 86.0),
+      size.height - (isMobile ? 150.0 : 160.0),
+    );
+    final target = widget.pullTarget ?? Offset(size.width * 0.7, size.height * 0.4);
+    final pullDelta = (target - astroBaseCenter) * pullEase;
+
     return Positioned.fill(
       child: IgnorePointer(
         child: AnimatedOpacity(
-          opacity: widget.visible ? 1.0 : 0.0,
-          duration: const Duration(milliseconds: 420),
+          opacity: widget.visible ? (1.0 - pullEase).clamp(0.0, 1.0) : 0.0,
+          duration: Duration(milliseconds: pull > 0 ? 40 : 420),
           curve: Curves.easeInOut,
           child: Stack(
             children: [
-              // Full-screen volumetric helmet light cone sweeping across the webpage
-              Positioned.fill(
-                child: CustomPaint(
-                  painter: _HelmetBeamPainter(
-                    isMobile: isMobile,
-                    pointerY: widget.pointerNormalized.dy,
+              // Full-screen volumetric helmet light cone (fades as astronaut is pulled)
+              if (pull < 0.15)
+                Positioned.fill(
+                  child: Opacity(
+                    opacity: (1.0 - pull / 0.15).clamp(0.0, 1.0),
+                    child: CustomPaint(
+                      painter: _HelmetBeamPainter(
+                        isMobile: isMobile,
+                        pointerY: widget.pointerNormalized.dy,
+                      ),
+                    ),
                   ),
                 ),
-              ),
 
-              // Foreground Astronaut on the bottom-left
+              // Foreground Astronaut on the bottom-left (pulled into Black Hole first)
               Positioned(
-                left: isMobile ? -14 : -12,
-                bottom: isMobile ? 74 : 0,
-                child: AnimatedSlide(
+                left: (isMobile ? -14 : -12) + pullDelta.dx,
+                bottom: (isMobile ? 74 : 0) - pullDelta.dy,
+                child: Transform.scale(
+                  scale: (1.0 - pullEase * 0.85).clamp(0.1, 1.0),
+                  child: Transform.rotate(
+                    angle: pullEase * 4.5,
+                    child: AnimatedSlide(
                   offset: widget.visible
                       ? Offset.zero
                       : const Offset(-1.25, 0.15),
@@ -170,6 +192,8 @@ class _TppAstronautOverlayState extends State<TppAstronautOverlay>
                   ),
                 ),
               ),
+            ),
+            ),
             ],
           ),
         ),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../data/portfolio_data.dart';
 import '../theme/app_theme.dart';
 import '../utils/url_helper.dart';
+import '../widgets/responsive_chip_list.dart';
 import '../widgets/section_header.dart';
 import '../widgets/tilt_3d_card.dart';
 
@@ -74,7 +75,7 @@ class _ProjectsSectionState extends State<ProjectsSection>
               const SizedBox(height: 20),
 
               // Category Filters
-              Wrap(
+              ResponsiveChipList(
                 spacing: 10,
                 runSpacing: 10,
                 children: _categories.map((cat) {

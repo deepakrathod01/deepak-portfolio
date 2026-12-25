@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../data/portfolio_data.dart';
 import '../theme/app_theme.dart';
+import '../widgets/responsive_chip_list.dart';
 import '../widgets/section_header.dart';
 
 class _RadarBlip {
@@ -296,7 +297,7 @@ class _AchievementsSectionState extends State<AchievementsSection>
                               ),
                             ),
                             const SizedBox(height: 10),
-                            Wrap(
+                            ResponsiveChipList(
                               spacing: 8,
                               runSpacing: 8,
                               children: List.generate(blips.length, (i) {

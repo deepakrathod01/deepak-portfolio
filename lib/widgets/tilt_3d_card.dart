@@ -32,7 +32,9 @@ class _Tilt3DCardState extends State<Tilt3DCard>
   Offset _targetNormalized = Offset.zero;
   Offset _currentNormalized = Offset.zero;
   bool _hovered = false;
+  bool _pressed = false;
   double _hoverFactor = 0.0;
+  double _pressFactor = 0.0;
 
   @override
   void initState() {
@@ -45,14 +47,21 @@ class _Tilt3DCardState extends State<Tilt3DCard>
   }
 
   void _tickSpring() {
-    // Smooth spring-lerp toward pointer target & hover lift
+    // Smooth spring-lerp toward pointer target, hover lift & touch press
     const lerpSpeed = 0.18;
     final dx = _targetNormalized.dx - _currentNormalized.dx;
     final dy = _targetNormalized.dy - _currentNormalized.dy;
     final targetHover = _hovered ? 1.0 : 0.0;
     final dh = targetHover - _hoverFactor;
+    final targetPress = _pressed ? 1.0 : 0.0;
+    final dp = targetPress - _pressFactor;
 
-    if (dx.abs() > 0.001 || dy.abs() > 0.001 || dh.abs() > 0.005 || _hovered) {
+    if (dx.abs() > 0.001 ||
+        dy.abs() > 0.001 ||
+        dh.abs() > 0.005 ||
+        dp.abs() > 0.005 ||
+        _hovered ||
+        _pressed) {
       if (mounted) {
         setState(() {
           _currentNormalized = Offset(
@@ -60,6 +69,7 @@ class _Tilt3DCardState extends State<Tilt3DCard>
             _currentNormalized.dy + dy * lerpSpeed,
           );
           _hoverFactor += dh * 0.16;
+          _pressFactor += dp * 0.24;
         });
       }
     }
@@ -80,10 +90,12 @@ class _Tilt3DCardState extends State<Tilt3DCard>
 
   @override
   Widget build(BuildContext context) {
-    final rotX = -_currentNormalized.dy * widget.maxTilt * _hoverFactor;
-    final rotY = _currentNormalized.dx * widget.maxTilt * _hoverFactor;
-    final scale = 1.0 + 0.026 * _hoverFactor;
-    final liftY = -5.0 * _hoverFactor;
+    final activeFactor = math.max(_hoverFactor, _pressFactor * 0.85);
+    final rotX = -_currentNormalized.dy * widget.maxTilt * activeFactor +
+        _pressFactor * 0.04;
+    final rotY = _currentNormalized.dx * widget.maxTilt * activeFactor;
+    final scale = 1.0 + 0.026 * _hoverFactor - 0.025 * _pressFactor;
+    final liftY = -5.0 * _hoverFactor + 2.0 * _pressFactor;
 
     final matrix = Matrix4.identity()
       ..setEntry(3, 2, 0.0016)
@@ -108,6 +120,21 @@ class _Tilt3DCardState extends State<Tilt3DCard>
         _targetNormalized = Offset.zero;
       }),
       child: GestureDetector(
+        onTapDown: (details) {
+          final box = context.findRenderObject() as RenderBox?;
+          if (box != null) {
+            _updatePointer(details.localPosition, box.size);
+          }
+          setState(() => _pressed = true);
+        },
+        onTapUp: (_) => setState(() {
+          _pressed = false;
+          if (!_hovered) _targetNormalized = Offset.zero;
+        }),
+        onTapCancel: () => setState(() {
+          _pressed = false;
+          if (!_hovered) _targetNormalized = Offset.zero;
+        }),
         onTap: widget.onTap,
         child: Transform(
           transform: matrix,

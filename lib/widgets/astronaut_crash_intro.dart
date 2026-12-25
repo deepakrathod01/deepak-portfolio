@@ -40,8 +40,8 @@ class AstronautCrashIntro extends StatefulWidget {
 
 class _AstronautCrashIntroState extends State<AstronautCrashIntro>
     with SingleTickerProviderStateMixin {
-  static const int _totalMs = 14000;
-  static const double _totalSec = 14.0;
+  static const int _totalMs = 18000;
+  static const double _totalSec = 18.0;
 
   late final AnimationController _controller;
   late final List<_DustParticle> _dust;
@@ -111,28 +111,28 @@ class _AstronautCrashIntroState extends State<AstronautCrashIntro>
         final portalX = size.width * (isMobile ? 0.78 : 0.72);
         final portalY = groundSurfaceY - (isMobile ? 56.0 : 70.0);
 
-        // 1. Rocket descent (0-5s) with smooth deceleration
-        final descentT = (sec / 5.0).clamp(0.0, 1.0);
+        // 1. Rocket descent (0-4.5s) with smooth deceleration
+        final descentT = (sec / 4.5).clamp(0.0, 1.0);
         final descentEase = Curves.easeOutCubic.transform(descentT);
         final startY = -120.0;
         final rocketY = startY + (rocketLandCenterY - startY) * descentEase;
 
-        // 2. Landing shake (5-6s), disabled if reducedMotion is enabled
+        // 2. Landing shake (4.5-5.4s), disabled if reducedMotion is enabled
         double shakeX = 0.0;
         double shakeY = 0.0;
-        if (!reducedMotion && sec >= 5.0 && sec <= 6.0) {
-          final shakeP = (sec - 5.0) / 1.0;
+        if (!reducedMotion && sec >= 4.5 && sec <= 5.4) {
+          final shakeP = (sec - 4.5) / 0.9;
           final damping = (1.0 - shakeP) * (1.0 - shakeP);
           shakeX = math.sin(sec * 58.0) * 7.5 * damping;
           shakeY = math.cos(sec * 71.0) * 5.5 * damping;
         }
 
-        // 3. Hatch opening (6.0-6.8s)
-        final hatchOpen = ((sec - 6.0) / 0.8).clamp(0.0, 1.0);
+        // 3. Hatch opening (6.8-7.7s)
+        final hatchOpen = ((sec - 6.8) / 0.9).clamp(0.0, 1.0);
         final hatchEase = Curves.easeInOutCubic.transform(hatchOpen);
 
-        // 4. Astronaut position & pose (6.0-14.0s)
-        final showAstronaut = sec >= 6.15;
+        // 4. Astronaut position & pose (7.0-18.0s)
+        final showAstronaut = sec >= 7.0;
         final astroStandX = rocketLandCenterX + (isMobile ? 58.0 : 84.0);
         final astroStandY = groundSurfaceY - (isMobile ? 36.0 : 46.0);
 
@@ -145,9 +145,9 @@ class _AstronautCrashIntroState extends State<AstronautCrashIntro>
         double astroScale = isMobile ? 0.62 : 0.82;
         double astroOpacity = 1.0;
 
-        if (sec >= 6.15 && sec < 8.5) {
-          // Hop out of rocket hatch onto the ground
-          final hopP = ((sec - 6.15) / 2.35).clamp(0.0, 1.0);
+        if (sec >= 7.0 && sec < 9.5) {
+          // Hop out of rocket hatch onto the ground, then pause slightly
+          final hopP = ((sec - 7.0) / 2.0).clamp(0.0, 1.0);
           final hopEase = Curves.easeInOutCubic.transform(hopP);
           astroX =
               rocketLandCenterX + (astroStandX - rocketLandCenterX) * hopEase;
@@ -159,17 +159,22 @@ class _AstronautCrashIntroState extends State<AstronautCrashIntro>
           legSwing = math.sin(hopP * math.pi) * 0.5;
           rotY = 0.35 * (1.0 - hopEase);
           astroScale *= (0.55 + 0.45 * hopEase);
-        } else if (sec >= 8.5 && sec < 12.0) {
-          // Standing on ground, looking left and right
+        } else if (sec >= 9.5 && sec < 15.0) {
+          // Standing on ground: looks left/right (9.5-12.5s), then pauses noticing portal
           astroX = astroStandX;
           astroY = astroStandY;
-          final lookP = ((sec - 8.5) / 3.5).clamp(0.0, 1.0);
-          headYaw = math.sin(lookP * math.pi * 2.5) * 0.75;
-          rotY = math.sin(lookP * math.pi * 2.5) * 0.22;
-          armSwing = math.sin(sec * 2.2) * 0.08;
-        } else if (sec >= 12.0) {
-          // Walking into the glowing portal
-          final walkP = ((sec - 12.0) / 1.5).clamp(0.0, 1.0);
+          if (sec < 12.5) {
+            final lookP = ((sec - 9.5) / 2.5).clamp(0.0, 1.0);
+            headYaw = math.sin(lookP * math.pi * 2.0) * 0.75;
+            rotY = math.sin(lookP * math.pi * 2.0) * 0.22;
+          } else {
+            headYaw = 0.35;
+            rotY = 0.32;
+          }
+          armSwing = math.sin(sec * 2.0) * 0.06;
+        } else if (sec >= 15.0) {
+          // Walking into the glowing portal (15.0-16.6s)
+          final walkP = ((sec - 15.0) / 1.6).clamp(0.0, 1.0);
           final walkEase = Curves.easeInOutQuad.transform(walkP);
           astroX = astroStandX + (portalX - astroStandX) * walkEase;
           astroY =
@@ -184,15 +189,15 @@ class _AstronautCrashIntroState extends State<AstronautCrashIntro>
           astroOpacity = (1.0 - ((walkP - 0.65) / 0.35).clamp(0.0, 1.0));
         }
 
-        // 5. Portal expansion & final fade-out (11.0-14.0s)
+        // 5. Portal appearance (12.5s) & expansion/fade-out (16.4-18.0s)
         final portalAppear = Curves.easeOutBack.transform(
-          ((sec - 11.0) / 0.85).clamp(0.0, 1.0),
+          ((sec - 12.5) / 0.95).clamp(0.0, 1.0),
         );
         final portalExpand = Curves.easeInExpo.transform(
-          ((sec - 12.8) / 1.2).clamp(0.0, 1.0),
+          ((sec - 16.4) / 1.4).clamp(0.0, 1.0),
         );
-        final fadeOut = sec >= 13.2
-            ? ((14.0 - sec) / 0.8).clamp(0.0, 1.0)
+        final fadeOut = sec >= 17.1
+            ? ((18.0 - sec) / 0.9).clamp(0.0, 1.0)
             : 1.0;
 
         // 6. Dialogue & typewriter effect
@@ -299,7 +304,7 @@ class _AstronautCrashIntroState extends State<AstronautCrashIntro>
                                     ),
                                   ),
                                   Text(
-                                    '${sec.toStringAsFixed(1)}s / 14.0s',
+                                    '${sec.toStringAsFixed(1)}s / 18.0s',
                                     style: AppTheme.mono(
                                       size: 10.5,
                                       color: AppTheme.textMuted,
@@ -309,7 +314,7 @@ class _AstronautCrashIntroState extends State<AstronautCrashIntro>
                               ),
                               const SizedBox(height: 6),
                               SizedBox(
-                                height: isMobile ? 42 : 32,
+                                height: isMobile ? 52 : 56,
                                 child: Align(
                                   alignment: Alignment.centerLeft,
                                   child: Text(
@@ -317,9 +322,9 @@ class _AstronautCrashIntroState extends State<AstronautCrashIntro>
                                     maxLines: 2,
                                     overflow: TextOverflow.ellipsis,
                                     style: AppTheme.heading(
-                                      size: isMobile ? 16 : 19,
+                                      size: isMobile ? 15.5 : 18.5,
                                       color: AppTheme.textPrimary,
-                                    ),
+                                    ).copyWith(height: 1.3),
                                   ),
                                 ),
                               ),
@@ -388,47 +393,47 @@ class _AstronautCrashIntroState extends State<AstronautCrashIntro>
   }
 
   _DialogueState _dialogueForTime(double sec) {
-    if (sec < 5.0) {
+    if (sec < 4.5) {
       return _DialogueState(
         speaker: 'SHIP TELEMETRY',
         typedText: _typewriter(
           'Approaching uncharted planet... engaging landing thrusters.',
-          sec / 2.2,
+          sec / 1.8,
         ),
         color: AppTheme.cyan,
       );
     }
-    if (sec < 6.0) {
+    if (sec < 6.8) {
       return _DialogueState(
         speaker: 'LANDING GEAR',
         typedText: _typewriter(
           'Touchdown confirmed! Dust settling on the surface.',
-          (sec - 5.0) / 0.8,
+          (sec - 4.5) / 1.0,
         ),
         color: AppTheme.amber,
       );
     }
-    if (sec < 8.5) {
+    if (sec < 9.5) {
       return _DialogueState(
         speaker: 'AIRLOCK HATCH',
         typedText: _typewriter(
           'Hatch open... stepping out onto the surface.',
-          (sec - 6.0) / 1.4,
+          (sec - 6.8) / 1.2,
         ),
         color: AppTheme.indigo,
       );
     }
-    if (sec < 11.0) {
+    if (sec < 12.5) {
       return _DialogueState(
         speaker: 'ASTRONAUT',
-        typedText: _typewriter('Where am I...?', (sec - 8.5) / 1.0),
+        typedText: _typewriter('Where am I...?', (sec - 9.5) / 0.9),
         color: AppTheme.cyan,
       );
     }
-    if (sec < 12.0) {
+    if (sec < 15.0) {
       return _DialogueState(
         speaker: 'ASTRONAUT',
-        typedText: _typewriter('What is that?', (sec - 11.0) / 0.6),
+        typedText: _typewriter('What is that?', (sec - 12.5) / 0.7),
         color: AppTheme.magenta,
       );
     }
@@ -436,7 +441,7 @@ class _AstronautCrashIntroState extends State<AstronautCrashIntro>
       speaker: 'PORTAL DETECTED',
       typedText: _typewriter(
         'Entering Deepak Rathod\'s Orbit...',
-        (sec - 12.0) / 1.1,
+        (sec - 15.0) / 1.1,
       ),
       color: AppTheme.emerald,
     );
@@ -525,8 +530,8 @@ class _StoryScenePainter extends CustomPainter {
     // 5. Rocket (with flickering engine flames during 0-5s, landing legs, hatch)
     _drawRocket(canvas);
 
-    // 6. Landing dust clouds (5.0-7.4s)
-    if (sec >= 5.0 && sec <= 7.4) {
+    // 6. Landing dust clouds (4.5-6.9s)
+    if (sec >= 4.5 && sec <= 6.9) {
       _drawDust(canvas);
     }
 
@@ -665,11 +670,11 @@ class _StoryScenePainter extends CustomPainter {
     canvas.translate(rocketX, rocketY);
     canvas.scale(scale);
 
-    // Engine flames (flickering during 0-5s, fading out right at 5.0-5.3s)
-    if (sec < 5.3) {
-      final flameStrength = sec < 5.0
+    // Engine flames (flickering during 0-4.5s, fading out right at 4.5-4.8s)
+    if (sec < 4.8) {
+      final flameStrength = sec < 4.5
           ? 1.0
-          : (1.0 - (sec - 5.0) / 0.3).clamp(0.0, 1.0);
+          : (1.0 - (sec - 4.5) / 0.3).clamp(0.0, 1.0);
       final flicker = 0.82 + 0.32 * math.sin(sec * 42.0).abs();
       final flameLen = 58.0 * flicker * flameStrength;
 
@@ -797,7 +802,7 @@ class _StoryScenePainter extends CustomPainter {
   }
 
   void _drawDust(Canvas canvas) {
-    final p = ((sec - 5.0) / 2.4).clamp(0.0, 1.0);
+    final p = ((sec - 4.5) / 2.4).clamp(0.0, 1.0);
     final groundY = rocketY + (isMobile ? 54.0 : 64.0);
     final dustPaint = Paint()..style = PaintingStyle.fill;
 
@@ -872,9 +877,27 @@ class _StoryScenePainter extends CustomPainter {
 
     // 4. Three 3D tilted orbital rings with glowing satellites
     final ringSpecs = [
-      (tilt: sec * 1.1, rx: r * 1.38, ry: r * 0.44, color: AppTheme.cyan, phase: sec * 2.4),
-      (tilt: 1.05 - sec * 0.8, rx: r * 1.24, ry: r * 0.38, color: AppTheme.magenta, phase: -sec * 2.8),
-      (tilt: -0.65 + sec * 0.5, rx: r * 1.52, ry: r * 0.48, color: AppTheme.indigo, phase: sec * 1.9),
+      (
+        tilt: sec * 1.1,
+        rx: r * 1.38,
+        ry: r * 0.44,
+        color: AppTheme.cyan,
+        phase: sec * 2.4,
+      ),
+      (
+        tilt: 1.05 - sec * 0.8,
+        rx: r * 1.24,
+        ry: r * 0.38,
+        color: AppTheme.magenta,
+        phase: -sec * 2.8,
+      ),
+      (
+        tilt: -0.65 + sec * 0.5,
+        rx: r * 1.52,
+        ry: r * 0.48,
+        color: AppTheme.indigo,
+        phase: sec * 1.9,
+      ),
     ];
 
     for (final spec in ringSpecs) {
@@ -901,11 +924,7 @@ class _StoryScenePainter extends CustomPainter {
         7.0,
         Paint()..color = spec.color.withValues(alpha: 0.38),
       );
-      canvas.drawCircle(
-        satPos,
-        3.5,
-        Paint()..color = Colors.white,
-      );
+      canvas.drawCircle(satPos, 3.5, Paint()..color = Colors.white);
       canvas.restore();
     }
 
@@ -913,13 +932,15 @@ class _StoryScenePainter extends CustomPainter {
     for (int i = 0; i < 14; i++) {
       final angle = (i / 14) * 2 * math.pi + sec * (i.isEven ? 1.2 : -0.9);
       final dist = r * (0.95 + (i % 3) * 0.18);
-      final pt = center + Offset(math.cos(angle) * dist, math.sin(angle) * dist);
+      final pt =
+          center + Offset(math.cos(angle) * dist, math.sin(angle) * dist);
       canvas.drawCircle(
         pt,
         (i % 2 == 0) ? 2.2 : 1.4,
         Paint()
-          ..color = (i % 3 == 0 ? AppTheme.magenta : AppTheme.cyan)
-              .withValues(alpha: 0.8),
+          ..color = (i % 3 == 0 ? AppTheme.magenta : AppTheme.cyan).withValues(
+            alpha: 0.8,
+          ),
       );
     }
 

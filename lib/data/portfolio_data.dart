@@ -316,7 +316,7 @@ class PortfolioData {
       period: 'Nov 2025 – May 2026 (6 Months)',
       title: 'Flutter & Cross-Platform Developer',
       organization: 'Stew Digital Solutions Pvt. Ltd.',
-      location: 'Mumbai, Maharashtra',
+      location: 'Navi Mumbai, Maharashtra',
       badge: 'INDUSTRY LAUNCH',
       accentColor: AppTheme.cyan,
       summary:

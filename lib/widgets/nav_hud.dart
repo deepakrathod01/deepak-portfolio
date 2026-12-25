@@ -18,7 +18,9 @@ class NavHud extends StatelessWidget {
   final int activeIndex;
   final bool tppEnabled;
   final bool showTppToggle;
+  final double pullProgress;
   final VoidCallback onToggleTpp;
+  final VoidCallback? onReplayIntro;
   final ValueChanged<int> onNavigate;
 
   const NavHud({
@@ -27,7 +29,9 @@ class NavHud extends StatelessWidget {
     required this.activeIndex,
     required this.tppEnabled,
     this.showTppToggle = true,
+    this.pullProgress = 0.0,
     required this.onToggleTpp,
+    this.onReplayIntro,
     required this.onNavigate,
   });
 
@@ -48,7 +52,11 @@ class NavHud extends StatelessWidget {
       top: 14,
       left: 0,
       right: 0,
-      child: Center(
+      child: Opacity(
+        opacity: (1.0 - pullProgress).clamp(0.0, 1.0),
+        child: Transform.scale(
+          scale: (1.0 - pullProgress * 0.85).clamp(0.1, 1.0),
+          child: Center(
         child: SizedBox(
           width: AppTheme.contentWidth(context),
           child: ClipRRect(
@@ -118,37 +126,111 @@ class NavHud extends StatelessWidget {
                               ),
                             ),
                           ),
-                          const Spacer(),
+                          const SizedBox(width: 8),
                           if (!isMobile) ...[
-                            for (final item in items)
-                              Padding(
-                                padding: const EdgeInsets.only(left: 4),
-                                child: TextButton(
-                                  onPressed: () => onNavigate(item.index),
-                                  style: TextButton.styleFrom(
-                                    foregroundColor: activeIndex == item.index
-                                        ? AppTheme.cyan
-                                        : AppTheme.textSecondary,
-                                    backgroundColor: activeIndex == item.index
-                                        ? AppTheme.cyan.withValues(alpha: 0.1)
-                                        : Colors.transparent,
+                            Expanded(
+                              child: Align(
+                                alignment: Alignment.centerRight,
+                                child: SingleChildScrollView(
+                                  scrollDirection: Axis.horizontal,
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      for (final item in items)
+                                        Padding(
+                                          padding:
+                                              const EdgeInsets.only(left: 2),
+                                          child: TextButton(
+                                            onPressed: () =>
+                                                onNavigate(item.index),
+                                            style: TextButton.styleFrom(
+                                              foregroundColor:
+                                                  activeIndex == item.index
+                                                      ? AppTheme.cyan
+                                                      : AppTheme.textSecondary,
+                                              backgroundColor:
+                                                  activeIndex == item.index
+                                                      ? AppTheme.cyan
+                                                          .withValues(
+                                                              alpha: 0.1)
+                                                      : Colors.transparent,
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                horizontal: 10,
+                                                vertical: 8,
+                                              ),
+                                              minimumSize: Size.zero,
+                                              tapTargetSize:
+                                                  MaterialTapTargetSize
+                                                      .shrinkWrap,
+                                              shape: RoundedRectangleBorder(
+                                                borderRadius:
+                                                    BorderRadius.circular(10),
+                                              ),
+                                            ),
+                                            child: Text(
+                                              item.label,
+                                              style: const TextStyle(
+                                                fontSize: 13,
+                                                fontWeight: FontWeight.w600,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                          ] else
+                            const Spacer(),
+                          if (onReplayIntro != null) ...[
+                            MouseRegion(
+                              cursor: SystemMouseCursors.click,
+                              child: GestureDetector(
+                                onTap: onReplayIntro,
+                                child: Tooltip(
+                                  message: 'Replay Space Landing',
+                                  child: Container(
                                     padding: const EdgeInsets.symmetric(
-                                      horizontal: 12,
+                                      horizontal: 10,
                                       vertical: 8,
                                     ),
-                                    shape: RoundedRectangleBorder(
+                                    decoration: BoxDecoration(
+                                      color: AppTheme.magenta
+                                          .withValues(alpha: 0.14),
                                       borderRadius: BorderRadius.circular(10),
+                                      border: Border.all(
+                                        color: AppTheme.magenta
+                                            .withValues(alpha: 0.45),
+                                      ),
                                     ),
-                                  ),
-                                  child: Text(
-                                    item.label,
-                                    style: const TextStyle(
-                                      fontSize: 13.5,
-                                      fontWeight: FontWeight.w600,
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        const Icon(
+                                          Icons.replay_rounded,
+                                          size: 13,
+                                          color: AppTheme.magenta,
+                                        ),
+                                        if (!isMobile) ...[
+                                          const SizedBox(width: 5),
+                                          Text(
+                                            'REPLAY',
+                                            style: AppTheme.mono(
+                                              size: 11,
+                                              color: AppTheme.magenta,
+                                              weight: FontWeight.w700,
+                                            ),
+                                          ),
+                                        ],
+                                      ],
                                     ),
                                   ),
                                 ),
                               ),
+                            ),
                             const SizedBox(width: 8),
                           ],
                           if (showTppToggle) ...[
@@ -208,6 +290,8 @@ class NavHud extends StatelessWidget {
             ),
           ),
         ),
+      ),
+      ),
       ),
     );
   }
@@ -296,45 +380,49 @@ class MobileAppDock extends StatelessWidget {
                 ],
               ),
               child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceAround,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: NavHud.items.map((item) {
                   final active = activeIndex == item.index;
-                  return GestureDetector(
-                    onTap: () => onNavigate(item.index),
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 180),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 7,
-                      ),
-                      decoration: BoxDecoration(
-                        color: active
-                            ? AppTheme.cyan.withValues(alpha: 0.18)
-                            : Colors.transparent,
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            item.icon,
-                            size: 19,
-                            color:
-                                active ? AppTheme.cyan : AppTheme.textSecondary,
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            item.label,
-                            style: AppTheme.mono(
-                              size: 9.5,
-                              color: active
-                                  ? AppTheme.cyan
-                                  : AppTheme.textMuted,
-                              weight:
-                                  active ? FontWeight.w700 : FontWeight.w500,
+                  return Expanded(
+                    child: GestureDetector(
+                      onTap: () => onNavigate(item.index),
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 180),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 4,
+                          vertical: 7,
+                        ),
+                        decoration: BoxDecoration(
+                          color: active
+                              ? AppTheme.cyan.withValues(alpha: 0.18)
+                              : Colors.transparent,
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              item.icon,
+                              size: 18,
+                              color:
+                                  active ? AppTheme.cyan : AppTheme.textSecondary,
                             ),
-                          ),
-                        ],
+                            const SizedBox(height: 2),
+                            Text(
+                              item.label,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppTheme.mono(
+                                size: 8.5,
+                                color: active
+                                    ? AppTheme.cyan
+                                    : AppTheme.textMuted,
+                                weight:
+                                    active ? FontWeight.w700 : FontWeight.w500,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   );

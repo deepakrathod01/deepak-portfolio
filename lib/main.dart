@@ -8,7 +8,10 @@ import 'sections/projects_section.dart';
 import 'sections/skill_galaxy_section.dart';
 import 'theme/app_theme.dart';
 import 'widgets/astronaut_crash_intro.dart';
+import 'widgets/black_hole_cutscene.dart';
 import 'widgets/nav_hud.dart';
+import 'widgets/orbit_restored_cutscene.dart';
+import 'widgets/save_orbit_game.dart';
 import 'widgets/scroll_3d_reveal.dart';
 import 'widgets/space_background.dart';
 import 'widgets/tpp_astronaut_overlay.dart';
@@ -49,6 +52,14 @@ class _PortfolioHomePageState extends State<PortfolioHomePage> {
   bool _showCrashIntro = true;
   bool _tppEnabled = true;
   bool _orbitArrived = false;
+  bool _blackHoleActive = false;
+  double _orbitCollapse = 0.0;
+  double _astronautPull = 0.0;
+  double _blackHolePull = 0.0;
+  Offset _blackHoleOrigin = const Offset(400, 300);
+  bool _gameActive = false;
+  bool _restoreActive = false;
+  bool _timelineLost = false;
   int _introKey = 0;
 
   @override
@@ -119,7 +130,13 @@ class _PortfolioHomePageState extends State<PortfolioHomePage> {
   Widget build(BuildContext context) {
     final size = MediaQuery.sizeOf(context);
     final isMobile = AppTheme.isMobile(context);
-    final tppActive = !_showCrashIntro && _tppEnabled;
+    // Keep TPP view active as-is during _blackHoleActive so Astronaut pulls in first, then screen
+    final tppActive = !isMobile &&
+        !_showCrashIntro &&
+        _tppEnabled &&
+        !_gameActive &&
+        !_restoreActive &&
+        !_timelineLost;
     final webpageVisible = !_showCrashIntro && _orbitArrived;
     final webpageMatrix = Matrix4.identity();
     if (tppActive) {
@@ -148,19 +165,29 @@ class _PortfolioHomePageState extends State<PortfolioHomePage> {
         },
         child: Stack(
           children: [
-            // Full-screen 3D real space orbit background
+            // Full-screen 3D real space orbit background (fades to pure black when pulled into Black Hole)
             Positioned.fill(
-              child: SpaceBackground(
-                scrollOffset: _scrollOffset,
-                pointerNormalized: _pointerNormalized,
+              child: Opacity(
+                opacity: (1.0 - ((_blackHolePull - 0.45) / 0.55).clamp(0.0, 1.0)),
+                child: SpaceBackground(
+                  scrollOffset: _scrollOffset,
+                  pointerNormalized: _pointerNormalized,
+                ),
               ),
             ),
 
-            // Main scrollable portfolio journey (padded, shorter, 100% visible on the right)
-            AnimatedOpacity(
-              opacity: _showCrashIntro ? 0.0 : (webpageVisible ? 1.0 : 0.0),
-              duration: const Duration(milliseconds: 700),
-              curve: Curves.easeOutCubic,
+            // Main scrollable portfolio journey (each section pulls into/out of Black Hole 1-by-1)
+            if (!_gameActive && !_timelineLost)
+              AnimatedOpacity(
+                opacity: _showCrashIntro
+                    ? 0.0
+                    : (_restoreActive && _blackHolePull >= 0.99
+                        ? 0.0
+                        : (webpageVisible ? 1.0 : 0.0)),
+                duration: Duration(
+                    milliseconds:
+                        (_blackHoleActive || _restoreActive) ? 80 : 700),
+                curve: Curves.easeOutCubic,
               child: AnimatedPadding(
                 duration: const Duration(milliseconds: 620),
                 curve: Curves.easeOutCubic,
@@ -177,16 +204,18 @@ class _PortfolioHomePageState extends State<PortfolioHomePage> {
                   curve: Curves.easeOutBack,
                   transform: webpageMatrix,
                   transformAlignment: Alignment.centerRight,
-                  decoration: tppActive
+                  decoration: tppActive && _blackHolePull < 0.85
                       ? BoxDecoration(
                           borderRadius: BorderRadius.circular(24),
                           border: Border.all(
-                            color: AppTheme.cyan.withValues(alpha: 0.32),
+                            color: AppTheme.cyan.withValues(
+                                alpha: 0.32 * (1.0 - _blackHolePull).clamp(0.0, 1.0)),
                             width: 1.4,
                           ),
                           boxShadow: [
                             BoxShadow(
-                              color: AppTheme.cyan.withValues(alpha: 0.12),
+                              color: AppTheme.cyan.withValues(
+                                  alpha: 0.12 * (1.0 - _blackHolePull).clamp(0.0, 1.0)),
                               blurRadius: 42,
                               spreadRadius: 2,
                             ),
@@ -216,68 +245,115 @@ class _PortfolioHomePageState extends State<PortfolioHomePage> {
                                 ).copyWith(bottom: isMobile ? 84 : 24),
                                 child: Column(
                                   children: [
-                                    KeyedSubtree(
-                                      key: _sectionKeys[0],
-                                      child: HeroSection(
-                                        onExploreJourney: () =>
-                                            _scrollToSection(2),
-                                        onOpenContact: () =>
-                                            _scrollToSection(5),
-                                        onReplayIntro: () => setState(() {
-                                          _introKey++;
-                                          _orbitArrived = false;
-                                          _showCrashIntro = true;
-                                        }),
+                                    _BlackHolePullItem(
+                                      index: 0,
+                                      total: 6,
+                                      pull: _blackHolePull,
+                                      origin: _blackHoleOrigin,
+                                      child: KeyedSubtree(
+                                        key: _sectionKeys[0],
+                                        child: HeroSection(
+                                          onExploreJourney: () =>
+                                              _scrollToSection(2),
+                                          onOpenContact: () =>
+                                              _scrollToSection(5),
+                                          orbitCollapse: _orbitCollapse,
+                                          onTriggerBlackHole: (origin) =>
+                                              setState(() {
+                                            _blackHoleOrigin = origin;
+                                            _blackHoleActive = true;
+                                            _orbitCollapse = 0.0;
+                                            _astronautPull = 0.0;
+                                            _blackHolePull = 0.0;
+                                          }),
+                                        ),
                                       ),
                                     ),
-                                    KeyedSubtree(
-                                      key: _sectionKeys[1],
-                                      child: Scroll3DReveal(
-                                        scrollOffset: _scrollOffset,
-                                        child: const SkillGalaxySection(),
+                                    _BlackHolePullItem(
+                                      index: 1,
+                                      total: 6,
+                                      pull: _blackHolePull,
+                                      origin: _blackHoleOrigin,
+                                      child: KeyedSubtree(
+                                        key: _sectionKeys[1],
+                                        child: Scroll3DReveal(
+                                          scrollOffset: _scrollOffset,
+                                          child: const SkillGalaxySection(),
+                                        ),
                                       ),
                                     ),
-                                    KeyedSubtree(
-                                      key: _sectionKeys[2],
-                                      child: Scroll3DReveal(
-                                        scrollOffset: _scrollOffset,
-                                        child: const JourneySection(),
+                                    _BlackHolePullItem(
+                                      index: 2,
+                                      total: 6,
+                                      pull: _blackHolePull,
+                                      origin: _blackHoleOrigin,
+                                      child: KeyedSubtree(
+                                        key: _sectionKeys[2],
+                                        child: Scroll3DReveal(
+                                          scrollOffset: _scrollOffset,
+                                          child: const JourneySection(),
+                                        ),
                                       ),
                                     ),
-                                    KeyedSubtree(
-                                      key: _sectionKeys[3],
-                                      child: Scroll3DReveal(
-                                        scrollOffset: _scrollOffset,
-                                        child: const ProjectsSection(),
+                                    _BlackHolePullItem(
+                                      index: 3,
+                                      total: 6,
+                                      pull: _blackHolePull,
+                                      origin: _blackHoleOrigin,
+                                      child: KeyedSubtree(
+                                        key: _sectionKeys[3],
+                                        child: Scroll3DReveal(
+                                          scrollOffset: _scrollOffset,
+                                          child: const ProjectsSection(),
+                                        ),
                                       ),
                                     ),
-                                    KeyedSubtree(
-                                      key: _sectionKeys[4],
-                                      child: Scroll3DReveal(
-                                        scrollOffset: _scrollOffset,
-                                        child: const AchievementsSection(),
+                                    _BlackHolePullItem(
+                                      index: 4,
+                                      total: 6,
+                                      pull: _blackHolePull,
+                                      origin: _blackHoleOrigin,
+                                      child: KeyedSubtree(
+                                        key: _sectionKeys[4],
+                                        child: Scroll3DReveal(
+                                          scrollOffset: _scrollOffset,
+                                          child: const AchievementsSection(),
+                                        ),
                                       ),
                                     ),
-                                    KeyedSubtree(
-                                      key: _sectionKeys[5],
-                                      child: Scroll3DReveal(
-                                        scrollOffset: _scrollOffset,
-                                        child: const ContactSection(),
+                                    _BlackHolePullItem(
+                                      index: 5,
+                                      total: 6,
+                                      pull: _blackHolePull,
+                                      origin: _blackHoleOrigin,
+                                      child: KeyedSubtree(
+                                        key: _sectionKeys[5],
+                                        child: Scroll3DReveal(
+                                          scrollOffset: _scrollOffset,
+                                          child: const ContactSection(),
+                                        ),
                                       ),
                                     ),
                                   ],
                                 ),
                               ),
-                              // AppBar (NavHud) lives INSIDE the webpage view
-                              NavHud(
-                                scrollProgress: _scrollProgress,
-                                activeIndex: _activeIndex,
-                                tppEnabled: _tppEnabled,
-                                showTppToggle: !tppActive,
-                                onToggleTpp: () =>
-                                    setState(() => _tppEnabled = !_tppEnabled),
-                                onNavigate: _scrollToSection,
-                              ),
+                              // AppBar (NavHud) lives INSIDE the webpage view & gets pulled in too
+                              if (_blackHolePull < 0.95)
+                                NavHud(
+                                  scrollProgress: _scrollProgress,
+                                  activeIndex: _activeIndex,
+                                  tppEnabled: _tppEnabled,
+                                  showTppToggle: !isMobile && !tppActive,
+                                  pullProgress: _blackHolePull,
+                                  onToggleTpp: () =>
+                                      setState(() => _tppEnabled = !_tppEnabled),
+                                  onReplayIntro: () => setState(() {
+                                    _introKey++;
+                                    _orbitArrived = false;
+                                    _showCrashIntro = true;
+                                  }),
+                                  onNavigate: _scrollToSection,
+                                ),
                             ],
                           ),
                         );
@@ -289,55 +365,75 @@ class _PortfolioHomePageState extends State<PortfolioHomePage> {
             ),
 
             // FPP (First-Person Perspective) subtle visor corner HUD brackets
-            if (!tppActive && !_showCrashIntro)
+            if (!tppActive &&
+                !_showCrashIntro &&
+                !_blackHoleActive &&
+                !_gameActive &&
+                !_timelineLost)
               Positioned.fill(
                 child: IgnorePointer(
                   child: CustomPaint(painter: _FppVisorHudPainter()),
                 ),
               ),
 
-            // When TPP is ON, smoothly animate the TPP/FPP toggle pill outside (top-right)
-            Positioned(
-              top: 14,
-              right: 22,
-              child: SafeArea(
-                child: IgnorePointer(
-                  ignoring: !tppActive,
-                  child: AnimatedSlide(
-                    offset: tppActive ? Offset.zero : const Offset(0, -0.8),
-                    duration: const Duration(milliseconds: 360),
-                    curve: Curves.easeOutBack,
-                    child: AnimatedOpacity(
-                      opacity: tppActive ? 1.0 : 0.0,
-                      duration: const Duration(milliseconds: 280),
-                      child: TppTogglePill(
-                        tppEnabled: _tppEnabled,
-                        onTap: () => setState(() => _tppEnabled = !_tppEnabled),
+            // When TPP is ON (desktop only), smoothly animate the toggle pill outside
+            if (!isMobile && !_gameActive && !_timelineLost && !_blackHoleActive)
+              Positioned(
+                top: 14,
+                right: 22,
+                child: SafeArea(
+                  child: IgnorePointer(
+                    ignoring: !tppActive,
+                    child: AnimatedSlide(
+                      offset: tppActive ? Offset.zero : const Offset(0, -0.8),
+                      duration: const Duration(milliseconds: 360),
+                      curve: Curves.easeOutBack,
+                      child: AnimatedOpacity(
+                        opacity: tppActive ? 1.0 : 0.0,
+                        duration: const Duration(milliseconds: 280),
+                        child: TppTogglePill(
+                          tppEnabled: _tppEnabled,
+                          onTap: () =>
+                              setState(() => _tppEnabled = !_tppEnabled),
+                        ),
                       ),
                     ),
                   ),
                 ),
               ),
-            ),
 
-            // Third-Person Perspective (TPP) 3D Astronaut Explorer (smooth fly-in/out)
-            if (!_showCrashIntro)
+            // Third-Person Perspective (TPP) 3D Astronaut Explorer (stays visible & pulls in first)
+            if (!isMobile &&
+                !_showCrashIntro &&
+                !_gameActive &&
+                !_restoreActive &&
+                !_timelineLost)
               TppAstronautOverlay(
                 scrollOffset: _scrollOffset,
                 pointerNormalized: _pointerNormalized,
                 activeIndex: _activeIndex,
                 visible: _tppEnabled && _orbitArrived,
+                pullProgress: _astronautPull,
+                pullTarget: _blackHoleOrigin,
               ),
 
             // Mobile/Tablet App-Style Bottom Dock
-            if (isMobile && !_showCrashIntro)
+            if (isMobile &&
+                !_showCrashIntro &&
+                !_blackHoleActive &&
+                !_gameActive &&
+                !_timelineLost)
               MobileAppDock(
                 activeIndex: _activeIndex,
                 onNavigate: _scrollToSection,
               ),
 
             // Floating Warp-to-Top 3D Thruster Button
-            if (_scrollOffset > 450 && !_showCrashIntro)
+            if (_scrollOffset > 450 &&
+                !_showCrashIntro &&
+                !_blackHoleActive &&
+                !_gameActive &&
+                !_timelineLost)
               Positioned(
                 right: 22,
                 bottom: isMobile ? 96 : 26,
@@ -362,6 +458,135 @@ class _PortfolioHomePageState extends State<PortfolioHomePage> {
                         Icons.rocket_launch_rounded,
                         color: AppTheme.voidBg,
                         size: 20,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+
+            // 10-second Black Hole Singularity Cutscene (Orbit in -> BH out -> Astro in -> Screen in)
+            if (_blackHoleActive)
+              Positioned.fill(
+                child: BlackHoleCutscene(
+                  origin: _blackHoleOrigin,
+                  onOrbitCollapse: (p) {
+                    if (mounted) setState(() => _orbitCollapse = p);
+                  },
+                  onAstronautPull: (p) {
+                    if (mounted) setState(() => _astronautPull = p);
+                  },
+                  onScreenPull: (p) {
+                    if (mounted) setState(() => _blackHolePull = p);
+                  },
+                  onComplete: () {
+                    if (mounted) {
+                      setState(() {
+                        _blackHoleActive = false;
+                        _orbitCollapse = 0.0;
+                        _astronautPull = 0.0;
+                        _gameActive = true;
+                      });
+                    }
+                  },
+                ),
+              ),
+
+            // 3-Lap Astronaut vs Aliens Shooter: Save Deepak's Orbit
+            if (_gameActive)
+              Positioned.fill(
+                child: SaveOrbitGame(
+                  onVictory: () {
+                    if (mounted) {
+                      setState(() {
+                        _gameActive = false;
+                        _restoreActive = true;
+                        _blackHolePull = 1.0;
+                      });
+                    }
+                  },
+                  onAbandon: () {
+                    if (mounted) {
+                      setState(() {
+                        _gameActive = false;
+                        _blackHolePull = 0.0;
+                        _timelineLost = true;
+                      });
+                    }
+                  },
+                ),
+              ),
+
+            // Victory Conversation, Cheers & 1-by-1 Component Restoration
+            if (_restoreActive)
+              Positioned.fill(
+                child: OrbitRestoredCutscene(
+                  origin: _blackHoleOrigin,
+                  onRestoreProgress: (restoreP) {
+                    if (mounted) {
+                      setState(() {
+                        _blackHolePull = (1.0 - restoreP).clamp(0.0, 1.0);
+                      });
+                    }
+                  },
+                  onComplete: () {
+                    if (mounted) {
+                      setState(() {
+                        _restoreActive = false;
+                        _blackHolePull = 0.0;
+                        _orbitArrived = true;
+                      });
+                    }
+                  },
+                ),
+              ),
+
+            // Empty Space "Timeline Lost" state (until browser refresh)
+            if (_timelineLost)
+              Positioned.fill(
+                child: Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(28),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 520),
+                      child: Container(
+                        padding: const EdgeInsets.all(28),
+                        decoration: AppTheme.glassCard(
+                          borderColor: const Color(0xFFFF4D6D),
+                          glowColor: const Color(0xFFFF4D6D),
+                          opacity: 0.78,
+                          borderRadius: 22,
+                        ),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              'TIMELINE LOST // SECTOR ABANDONED',
+                              textAlign: TextAlign.center,
+                              style: AppTheme.mono(
+                                size: 11,
+                                color: const Color(0xFFFF4D6D),
+                                weight: FontWeight.w700,
+                                letterSpacing: 1.5,
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            Text(
+                              'Deepak\'s Orbit Has Vanished',
+                              textAlign: TextAlign.center,
+                              style: AppTheme.heading(size: isMobile ? 22 : 28),
+                            ),
+                            const SizedBox(height: 12),
+                            const Text(
+                              'You chose not to save this timeline. Only empty deep space remains here.\n\nRefresh the page to travel back to the past timeline where you visited Deepak\'s Orbit.',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontSize: 14.5,
+                                color: AppTheme.textSecondary,
+                                height: 1.65,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
@@ -430,4 +655,55 @@ class _FppVisorHudPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _FppVisorHudPainter oldDelegate) => false;
+}
+
+/// Staggers each section's pull into (or emergence out of) the Black Hole [origin].
+class _BlackHolePullItem extends StatelessWidget {
+  final int index;
+  final int total;
+  final double pull; // 0 = normal, 1 = fully inside black hole
+  final Offset origin;
+  final Widget child;
+
+  const _BlackHolePullItem({
+    required this.index,
+    required this.total,
+    required this.pull,
+    required this.origin,
+    required this.child,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    if (pull <= 0.001) return child;
+
+    // Stagger each section's window so components enter/exit one-by-one
+    final stepSpan = 0.55 / total;
+    final start = index * stepSpan;
+    final end = (start + 0.45).clamp(0.0, 1.0);
+    final localP = ((pull - start) / (end - start)).clamp(0.0, 1.0);
+    final ease = Curves.easeInOutCubic.transform(localP);
+
+    if (ease <= 0.001) return child;
+
+    final size = MediaQuery.sizeOf(context);
+    final center = Offset(size.width / 2, size.height / 2);
+    final delta = origin - center;
+    final scale = (1.0 - ease * 0.94).clamp(0.04, 1.0);
+    final opacity = (1.0 - ease).clamp(0.0, 1.0);
+
+    final matrix = Matrix4.identity()
+      ..translateByDouble(delta.dx * ease, delta.dy * ease, 0.0, 1.0)
+      ..scaleByDouble(scale, scale, 1.0, 1.0)
+      ..rotateZ(ease * 1.4);
+
+    return Opacity(
+      opacity: opacity,
+      child: Transform(
+        transform: matrix,
+        alignment: Alignment.center,
+        child: child,
+      ),
+    );
+  }
 }
