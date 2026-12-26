@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
@@ -263,37 +264,92 @@ class _ContactSectionState extends State<ContactSection>
       return;
     }
 
+    final totalBytes = _attachments.fold<int>(
+      0,
+      (sum, att) => sum + att.bytes.length,
+    );
+    if (totalBytes > 5 * 1024 * 1024) {
+      setState(() {
+        _statusIsError = true;
+        _statusMessage =
+            'ERR // PAYLOAD TOO HEAVY — Keep total attachments under 5 MB.';
+      });
+      return;
+    }
+
     setState(() {
       _isSending = true;
       _statusMessage = null;
     });
 
     try {
-      final uri = Uri.parse(
-        'https://formsubmit.co/ajax/${PortfolioData.email}',
-      );
-      final req = http.MultipartRequest('POST', uri)
-        ..headers['Accept'] = 'application/json'
-        ..fields['email'] = senderEmail
-        ..fields['_replyto'] = senderEmail
-        ..fields['_subject'] = subject
-        ..fields['message'] = message
-        ..fields['_captcha'] = 'false';
+      final useWeb3Forms = PortfolioData.web3FormsAccessKey.isNotEmpty;
+      final endpoint = useWeb3Forms
+          ? 'https://api.web3forms.com/submit'
+          : 'https://formsubmit.co/ajax/${PortfolioData.email}';
+      final uri = Uri.parse(endpoint);
 
-      for (final att in _attachments) {
-        req.files.add(
-          http.MultipartFile.fromBytes(
-            'attachment',
-            att.bytes,
-            filename: att.name,
-          ),
-        );
+      late final int statusCode;
+
+      if (_attachments.isEmpty) {
+        final payload = useWeb3Forms
+            ? {
+                'access_key': PortfolioData.web3FormsAccessKey,
+                'email': senderEmail,
+                'replyto': senderEmail,
+                'subject': subject,
+                'message': message,
+              }
+            : {
+                'email': senderEmail,
+                '_replyto': senderEmail,
+                '_subject': subject,
+                'message': message,
+                '_captcha': 'false',
+              };
+
+        final resp = await http
+            .post(
+              uri,
+              headers: const {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+              },
+              body: jsonEncode(payload),
+            )
+            .timeout(const Duration(seconds: 12));
+        statusCode = resp.statusCode;
+      } else {
+        final req = http.MultipartRequest('POST', uri)
+          ..headers['Accept'] = 'application/json'
+          ..fields['email'] = senderEmail
+          ..fields[useWeb3Forms ? 'replyto' : '_replyto'] = senderEmail
+          ..fields[useWeb3Forms ? 'subject' : '_subject'] = subject
+          ..fields['message'] = message;
+
+        if (useWeb3Forms) {
+          req.fields['access_key'] = PortfolioData.web3FormsAccessKey;
+        } else {
+          req.fields['_captcha'] = 'false';
+        }
+
+        for (final att in _attachments) {
+          req.files.add(
+            http.MultipartFile.fromBytes(
+              'attachment',
+              att.bytes,
+              filename: att.name,
+            ),
+          );
+        }
+
+        final streamed = await req.send().timeout(const Duration(seconds: 20));
+        statusCode = streamed.statusCode;
       }
 
-      final streamed = await req.send().timeout(const Duration(seconds: 20));
       if (!mounted) return;
 
-      if (streamed.statusCode >= 200 && streamed.statusCode < 300) {
+      if (statusCode >= 200 && statusCode < 300) {
         setState(() {
           _isSending = false;
           _statusIsError = false;
@@ -308,7 +364,7 @@ class _ContactSectionState extends State<ContactSection>
           _isSending = false;
           _statusIsError = true;
           _statusMessage =
-              'ERR // RELAY CODE ${streamed.statusCode} — Retry or copy Deepak\'s frequency below.';
+              'ERR // RELAY CODE $statusCode — Retry or copy Deepak\'s frequency below.';
         });
       }
     } catch (_) {

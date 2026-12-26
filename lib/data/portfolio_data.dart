@@ -120,6 +120,9 @@ class PortfolioData {
   static const String handle = 'deepakrathod01';
   static const String location = 'Mumbai, Maharashtra';
   static const String email = 'deepakrathod703083@gmail.com';
+  // Optional: paste a free Web3Forms access key for <1s email delivery.
+  // Leave empty to use zero-config FormSubmit AJAX.
+  static const String web3FormsAccessKey = '';
 
   static const String githubUrl = 'https://github.com/deepakrathod01';
   static const String linkedinUrl =
